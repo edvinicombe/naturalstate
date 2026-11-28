@@ -15,7 +15,7 @@
         "cta_g8Nkgw": {
           "type": "cta",
           "settings": {
-            "label": "Our mission",
+            "label": "Shop mens",
             "link": "shopify://pages/our-mission",
             "style": "outline"
           }
@@ -23,8 +23,8 @@
         "cta_main": {
           "type": "cta",
           "settings": {
-            "label": "Shop",
-            "link": "shopify://collections/all",
+            "label": "Shop womens",
+            "link": "",
             "style": "solid"
           }
         }
