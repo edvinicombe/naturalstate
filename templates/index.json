@@ -16,7 +16,9 @@
           "type": "cta",
           "settings": {
             "label": "Shop mens",
-            "link": "shopify://pages/our-mission",
+            "link": "",
+            "tag": "mens",
+            "collection": "",
             "style": "solid"
           }
         },
@@ -25,6 +27,8 @@
           "settings": {
             "label": "Shop womens",
             "link": "",
+            "tag": "",
+            "collection": "",
             "style": "solid"
           }
         }
