@@ -15,15 +15,15 @@
         "cta_g8Nkgw": {
           "type": "cta",
           "settings": {
-            "label": "Shop mens",
+            "label": "Shop men's",
             "link": "shopify://pages/our-mission",
-            "style": "outline"
+            "style": "solid"
           }
         },
         "cta_main": {
           "type": "cta",
           "settings": {
-            "label": "Shop womens",
+            "label": "Shop women's",
             "link": "",
             "style": "solid"
           }
