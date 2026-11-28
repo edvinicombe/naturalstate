@@ -25,7 +25,7 @@
           "type": "nav_link",
           "settings": {
             "label": "Our mission",
-            "url": "/#our-mission"
+            "url": "shopify://pages/our-mission"
           }
         },
         "nav_help": {
