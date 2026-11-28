@@ -49,7 +49,14 @@
       <div class="hero__actions">
         {%- for block in section.blocks -%}
           {%- if block.settings.label != blank -%}
-            <a href="{{ block.settings.link | default: routes.all_products_collection_url }}" class="btn btn--lg {% if block.settings.style == 'outline' %}btn--outline-light{% else %}btn--light{% endif %}" {{ block.shopify_attributes }}>{{ block.settings.label }}</a>
+            {%- if block.settings.tag != blank -%}
+              {%- assign cta_collection = block.settings.collection | default: collections.all -%}
+              {%- assign cta_tag = block.settings.tag | handleize -%}
+              {%- assign cta_url = cta_collection.url | append: '/' | append: cta_tag -%}
+            {%- else -%}
+              {%- assign cta_url = block.settings.link | default: routes.all_products_collection_url -%}
+            {%- endif -%}
+            <a href="{{ cta_url }}" class="btn btn--lg {% if block.settings.style == 'outline' %}btn--outline-light{% else %}btn--light{% endif %}" {{ block.shopify_attributes }}>{{ block.settings.label }}</a>
           {%- endif -%}
         {%- endfor -%}
       </div>
@@ -84,7 +91,9 @@
       "limit": 4,
       "settings": [
         { "type": "text", "id": "label", "label": "Label", "default": "Shop the collection" },
-        { "type": "url",  "id": "link",  "label": "Link" },
+        { "type": "url",  "id": "link",  "label": "Link", "info": "Ignored when a product tag is set below." },
+        { "type": "text", "id": "tag", "label": "Product tag", "info": "Optional. Links to the products with this tag, e.g. womens. Overrides the link above." },
+        { "type": "collection", "id": "collection", "label": "Tag within collection", "info": "Only used with a product tag. Leave empty for all products." },
         { "type": "select", "id": "style", "label": "Style", "default": "solid", "options": [
           { "value": "solid",   "label": "Solid white" },
           { "value": "outline", "label": "Outline" }
