@@ -58,12 +58,12 @@
     "drop": {
       "type": "homepage-drop",
       "settings": {
-        "eyebrow": "Collection 01",
-        "heading": "Feel the run",
+        "eyebrow": "Shop",
+        "heading": "New releases",
         "source": "all",
         "collection": "",
         "max_products": 24,
-        "link_label": "Shop the collection"
+        "link_label": "Shop all"
       }
     },
     "story": {
