@@ -12,6 +12,14 @@
     "hero": {
       "type": "homepage-hero",
       "blocks": {
+        "cta_g8Nkgw": {
+          "type": "cta",
+          "settings": {
+            "label": "Our mission",
+            "link": "shopify://pages/our-mission",
+            "style": "outline"
+          }
+        },
         "cta_main": {
           "type": "cta",
           "settings": {
@@ -22,6 +30,7 @@
         }
       },
       "block_order": [
+        "cta_g8Nkgw",
         "cta_main"
       ],
       "settings": {
