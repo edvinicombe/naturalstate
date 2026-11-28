@@ -23,7 +23,7 @@
         "cta_main": {
           "type": "cta",
           "settings": {
-            "label": "Shop the collection",
+            "label": "Shop",
             "link": "shopify://collections/all",
             "style": "solid"
           }
