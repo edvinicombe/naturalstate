@@ -1,3 +1,4 @@
+/* Help topic page: shows the FAQ questions whose topic matches the page title. */
 {
   "sections": {
     "topic": {
