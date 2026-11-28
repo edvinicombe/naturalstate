@@ -64,24 +64,16 @@
         "item_all": {
           "type": "link",
           "settings": {
-            "label": "All products",
+            "label": "Shop all",
             "url": "/collections/all",
-            "new_tab": false
-          }
-        },
-        "item_drop": {
-          "type": "link",
-          "settings": {
-            "label": "Drop 01",
-            "url": "/collections/feel-the-run",
             "new_tab": false
           }
         },
         "item_story": {
           "type": "link",
           "settings": {
-            "label": "Our story",
-            "url": "/pages/our-story",
+            "label": "Our mission",
+            "url": "shopify://pages/our-mission",
             "new_tab": false
           }
         },
@@ -135,7 +127,6 @@
       "block_order": [
         "column_shop",
         "item_all",
-        "item_drop",
         "item_story",
         "column_help",
         "item_contact",
@@ -152,20 +143,20 @@
         "newsletter_button": "Subscribe",
         "newsletter_legal": "<p>By subscribing, you accept our <a href=\"/policies/terms-of-service\">Terms</a> and <a href=\"/policies/privacy-policy\">Privacy Policy</a>.</p>",
         "newsletter_success": "Thanks for subscribing!",
-        "newsletter_bg": "#FFF3F6",
+        "newsletter_bg": "#fff3f6",
+        "footer_bg": "#000000",
+        "footer_text": "#ffffff",
+        "logo_white": true,
         "tagline": "Alternative running apparel for those chasing nothing but the feeling.",
         "show_localization": true,
         "localization_heading": "Shipping to",
+        "ship_to_countries": "GB|United Kingdom\nIE|Ireland\nFR|France\nDE|Germany\nES|Spain\nIT|Italy\nNL|Netherlands\nUS|United States",
+        "ship_to_note": "Your country is pre-filled at checkout.",
         "show_payment_icons": true,
         "copyright_text": "",
         "social_instagram": "",
         "social_strava": "",
-        "social_tiktok": "",
-        "footer_bg": "#000000",
-        "footer_text": "#ffffff",
-        "logo_white": true,
-        "ship_to_countries": "GB|United Kingdom\nIE|Ireland\nFR|France\nDE|Germany\nES|Spain\nIT|Italy\nNL|Netherlands\nUS|United States",
-        "ship_to_note": "Your country is pre-filled at checkout."
+        "social_tiktok": ""
       }
     }
   },
