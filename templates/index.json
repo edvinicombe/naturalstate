@@ -28,7 +28,7 @@
         "hero_image": "shopify://shop_images/feeltherun.png",
         "show_demo_video": true,
         "header_style": "light",
-        "use_default_logo": true,
+        "use_default_logo": false,
         "logo_width": 34,
         "heading_alt": "Feel The Run",
         "hero_eyebrow": "New Season",
