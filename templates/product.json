@@ -11,19 +11,38 @@
   "sections": {
     "main": {
       "type": "main-product",
-      "settings": {}
+      "settings": {
+        "size_guide_heading": "Size guide",
+        "size_guide_intro": "<p>Measurements are in centimetres. Measure around the fullest part of your chest and your natural waist. Between sizes? Size up for a relaxed fit.</p>",
+        "size_guide_table": "",
+        "show_follow_on_shop": true,
+        "show_shop_pay": true,
+        "size_fit_text": "<p>Runs true to size. If you're between sizes, we recommend sizing up for a relaxed fit.</p>"
+      }
     },
     "details": {
       "type": "product-details",
-      "settings": {}
-    },
-    "related": {
-      "type": "related-products",
-      "settings": {}
+      "settings": {
+        "eyebrow": "The Details",
+        "heading": "More About This Product",
+        "fallback_text": "Every piece is designed and tested by runners who put it through real miles before it ever reaches the shop floor — built to hold up on the roads and trails you actually run."
+      }
     },
     "reviews": {
       "type": "product-reviews",
-      "settings": {}
+      "settings": {
+        "heading": "Reviews",
+        "empty_title": "No reviews yet",
+        "empty_text": "Be the first to share what you think of this product.",
+        "success_text": "Thank you! Your review has been sent to us and will appear here once it has been checked and approved."
+      }
+    },
+    "related": {
+      "type": "related-products",
+      "settings": {
+        "heading": "You Might Also Like",
+        "limit": 48
+      }
     }
   },
   "order": [
