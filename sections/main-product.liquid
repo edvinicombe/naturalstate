@@ -1,9 +1,11 @@
+{%- capture breadcrumb_links -%}
+  <a href="{{ routes.root_url }}">Home</a>
+  {%- if product.collections.first %} / <a href="{{ product.collections.first.url }}">{{ product.collections.first.title }}</a>{% endif %}
+  / {{ product.title }}
+{%- endcapture -%}
 <div class="page-width">
-  <nav class="breadcrumb">
-    <a href="{{ routes.root_url }}">Home</a>
-    {%- if product.collections.first -%} / <a href="{{ product.collections.first.url }}">{{ product.collections.first.title }}</a>{%- endif -%}
-    / {{ product.title }}
-  </nav>
+  {%- comment -%} Phones show the gallery first, so the breadcrumb sits above it there; from 950px up it moves into the info column, above the title. {%- endcomment -%}
+  <nav class="breadcrumb breadcrumb--top" aria-label="Breadcrumb">{{ breadcrumb_links }}</nav>
 
   <div class="product-layout">
 
@@ -26,9 +28,7 @@
 
     <!-- Info -->
     <div class="product-info">
-      {%- if product.vendor != blank -%}
-        <p class="eyebrow product-info__eyebrow">{{ product.vendor }}</p>
-      {%- endif -%}
+      <nav class="breadcrumb breadcrumb--info" aria-label="Breadcrumb">{{ breadcrumb_links }}</nav>
       <div class="product-info__title-row">
         <h1 class="product-info__title">{{ product.title }}</h1>
         <button type="button" id="SaveProduct" class="save-btn" data-save
@@ -90,7 +90,7 @@
           <div style="margin-bottom:24px;">
             <div class="option-label">
               <span>{{ option.name }}</span>
-              {%- if option.name == 'Size' -%}<span>Size guide</span>{%- endif -%}
+              {%- if option.name == 'Size' and section.settings.size_guide_table != blank -%}<button type="button" class="size-guide-link" data-size-guide-open>Size guide</button>{%- endif -%}
             </div>
             <div class="swatches">
               {%- for value in option.values -%}
@@ -154,10 +154,53 @@
   </div>
 </div>
 
+{%- if section.settings.size_guide_table != blank -%}
+  {%- assign guide_rows = section.settings.size_guide_table | newline_to_br | split: '<br />' -%}
+  <dialog class="size-guide" id="SizeGuide" aria-labelledby="SizeGuideTitle" data-size-guide>
+    <div class="size-guide__panel">
+      <div class="size-guide__head">
+        <h2 class="h3" id="SizeGuideTitle">{{ section.settings.size_guide_heading }}</h2>
+        <button type="button" class="size-guide__close" data-size-guide-close aria-label="Close size guide">{%- render 'icon', name: 'close' -%}</button>
+      </div>
+      {%- if section.settings.size_guide_intro != blank -%}
+        <div class="size-guide__intro rte">{{ section.settings.size_guide_intro }}</div>
+      {%- endif -%}
+      <div class="size-guide__scroll">
+        <table class="size-guide__table">
+          {%- assign row_index = 0 -%}
+          {%- for row in guide_rows -%}
+            {%- if row contains '|' -%}
+              {%- assign cells = row | split: '|' -%}
+              {%- if row_index == 0 -%}
+                <thead><tr>
+                  {%- for cell in cells -%}<th scope="col">{{ cell | strip }}</th>{%- endfor -%}
+                </tr></thead><tbody>
+              {%- else -%}
+                <tr>
+                  {%- for cell in cells -%}
+                    {%- if forloop.first -%}<th scope="row">{{ cell | strip }}</th>{%- else -%}<td>{{ cell | strip }}</td>{%- endif -%}
+                  {%- endfor -%}
+                </tr>
+              {%- endif -%}
+              {%- assign row_index = row_index | plus: 1 -%}
+            {%- endif -%}
+          {%- endfor -%}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </dialog>
+{%- endif -%}
+
 {% schema %}
 {
   "name": "Product",
   "settings": [
+    { "type": "header", "content": "Size guide" },
+    { "type": "text", "id": "size_guide_heading", "label": "Size guide heading", "default": "Size guide" },
+    { "type": "richtext", "id": "size_guide_intro", "label": "Size guide intro", "default": "<p>Measurements are in centimetres. Measure around the fullest part of your chest and your natural waist. Between sizes? Size up for a relaxed fit.</p>" },
+    { "type": "textarea", "id": "size_guide_table", "label": "Size guide table", "info": "One row per line, columns separated by |. The first line is the header row. Empty = no Size guide link. The default values are examples: replace them with your own measurements.", "default": "Size | Chest (cm) | Waist (cm)\nXS | 84-89 | 70-75\nS | 90-95 | 76-81\nM | 96-101 | 82-87\nL | 102-107 | 88-93\nXL | 108-113 | 94-99" },
+    { "type": "header", "content": "Checkout buttons" },
     { "type": "checkbox", "id": "show_shop_pay", "label": "Show Shop Pay and express checkout buttons", "info": "Shown under Add to Bag. Which buttons appear (Shop Pay, Apple Pay, Google Pay) depends on the payment methods enabled in your Shopify checkout settings.", "default": true },
     {
       "type": "richtext",

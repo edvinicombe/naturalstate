@@ -973,7 +973,7 @@ body:has(.hero--header-light) .site-header--transparent .site-header__logo img {
   grid-template-columns: 1.25fr 1fr;
   gap: var(--sp-8);
   align-items: start;
-  padding-block: var(--sp-5) var(--section-gap);   /* 40px below the breadcrumb */
+  padding-block: 0 var(--section-gap);   /* the header gap above comes from --page-top */
 }
 @media (max-width: 949px) { .product-layout { grid-template-columns: 1fr; gap: var(--sp-4); } }
 
@@ -983,7 +983,13 @@ body:has(.hero--header-light) .site-header--transparent .site-header__logo img {
   overflow: hidden;
   margin-bottom: var(--sp-1);
 }
-.gallery__main img { width: 100%; height: 100%; object-fit: cover; }
+.gallery__main img { width: 100%; height: 100%; object-fit: cover; transform-origin: var(--zoom-x, 50%) var(--zoom-y, 50%); transition: transform 0.3s ease; }
+/* Hover zoom: the image scales up inside its own frame and follows the cursor (mouse only, not touch) */
+@media (hover: hover) and (pointer: fine) {
+  .gallery__main { cursor: zoom-in; }
+  .gallery__main:hover img { transform: scale(2); }
+}
+@media (prefers-reduced-motion: reduce) { .gallery__main img { transition: none; } }
 .gallery__thumbs {
   display: grid;
   grid-template-columns: repeat(5,1fr);
@@ -1002,7 +1008,6 @@ body:has(.hero--header-light) .site-header--transparent .site-header__logo img {
 .product-details { padding-bottom: var(--section-gap); }
 .product-info { position: sticky; top: 96px; }
 @media (max-width: 949px) { .product-info { position: static; } }
-.product-info__eyebrow { margin-bottom: var(--sp-1); }
 
 .product-info__title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--sp-2); margin-bottom: var(--sp-2); }
 .product-info__title-row .product-info__title { margin-bottom: 0; }
@@ -1144,6 +1149,39 @@ body:has(.hero--header-light) .site-header--transparent .site-header__logo img {
   color: var(--muted);
 }
 .breadcrumb a:hover { color: var(--text); }
+.breadcrumb--top { margin-bottom: var(--sp-3); }
+.breadcrumb--info { margin-bottom: var(--sp-2); }
+@media (min-width: 950px) { .breadcrumb--top { display: none; } }
+@media (max-width: 949px) { .breadcrumb--info { display: none; } }
+
+/* ── Size guide modal ── */
+.option-label .size-guide-link {
+  background: none; border: 0; padding: 0; cursor: pointer;
+  font: inherit; color: var(--muted); text-transform: none; letter-spacing: 0; font-weight: 400;
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.option-label .size-guide-link:hover { color: var(--text); }
+.size-guide {
+  border: 0; padding: 0; margin: auto;
+  width: min(36rem, calc(100% - var(--sp-5)));
+  max-height: calc(100dvh - var(--sp-8));
+  border-radius: var(--radius-card);
+  background: var(--bg); color: var(--text);
+  overflow: hidden;
+}
+.size-guide::backdrop { background: rgba(0,0,0,0.5); }
+.size-guide__panel { padding: var(--sp-4); max-height: calc(100dvh - var(--sp-8)); overflow-y: auto; }
+.size-guide__head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); margin-bottom: var(--sp-2); }
+.size-guide__head .h3 { margin: 0; }
+.size-guide__close { background: none; border: 0; padding: var(--sp-1); margin-right: calc(-1 * var(--sp-1)); color: var(--text); display: flex; cursor: pointer; }
+.size-guide__intro { color: var(--muted); font-size: var(--fs-16); line-height: var(--sp-3); margin-bottom: var(--sp-3); }
+.size-guide__intro p { margin: 0; }
+.size-guide__scroll { overflow-x: auto; }
+.size-guide__table { width: 100%; border-collapse: collapse; font-size: var(--fs-16); line-height: var(--sp-3); }
+.size-guide__table th,
+.size-guide__table td { padding: var(--sp-1) var(--sp-2) var(--sp-1) 0; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.size-guide__table thead th { font-size: var(--fs-12); line-height: var(--lh-12); letter-spacing: 0.08em; text-transform: uppercase; font-weight: 600; color: var(--muted); }
+.size-guide__table tbody th { font-weight: 700; }
 
 /* ── Cart ── */
 .cart-wrap { padding-block: 0 var(--section-gap); }

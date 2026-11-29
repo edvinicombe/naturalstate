@@ -13,6 +13,30 @@ document.addEventListener('DOMContentLoaded', function () {
     a.addEventListener('click', function () { drawer.classList.remove('open'); });
   });
 
+  /* ── Product gallery hover zoom: the image follows the cursor inside its frame ── */
+  var galleryFrame = document.querySelector('.gallery__main');
+  if (galleryFrame && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    galleryFrame.addEventListener('mousemove', function (e) {
+      var r = galleryFrame.getBoundingClientRect();
+      galleryFrame.style.setProperty('--zoom-x', ((e.clientX - r.left) / r.width * 100) + '%');
+      galleryFrame.style.setProperty('--zoom-y', ((e.clientY - r.top) / r.height * 100) + '%');
+    });
+    galleryFrame.addEventListener('mouseleave', function () {
+      galleryFrame.style.removeProperty('--zoom-x');
+      galleryFrame.style.removeProperty('--zoom-y');
+    });
+  }
+
+  /* ── Size guide modal ── */
+  var sizeGuide = document.querySelector('[data-size-guide]');
+  if (sizeGuide && typeof sizeGuide.showModal === 'function') {
+    document.querySelectorAll('[data-size-guide-open]').forEach(function (btn) {
+      btn.addEventListener('click', function () { sizeGuide.showModal(); });
+    });
+    sizeGuide.querySelector('[data-size-guide-close]')?.addEventListener('click', function () { sizeGuide.close(); });
+    sizeGuide.addEventListener('click', function (e) { if (e.target === sizeGuide) sizeGuide.close(); });
+  }
+
   /* ── Product gallery thumbs ── */
   document.querySelectorAll('.gallery__thumb').forEach(function (thumb) {
     thumb.addEventListener('click', function () {
