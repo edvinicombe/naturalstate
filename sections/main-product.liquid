@@ -139,13 +139,6 @@
         </div>
       {%- endform -%}
 
-      {%- if section.settings.show_follow_on_shop -%}
-        {%- capture follow_button -%}{{ shop | login_button: action: 'follow' }}{%- endcapture -%}
-        {%- if follow_button != blank -%}
-          <div class="product-follow">{{ follow_button }}</div>
-        {%- endif -%}
-      {%- endif -%}
-
       <div class="accordion">
         {%- if product.metafields.custom.details != blank -%}
           <details>
@@ -223,9 +216,8 @@
     { "type": "text", "id": "size_guide_heading", "label": "Size guide heading", "default": "Size guide" },
     { "type": "richtext", "id": "size_guide_intro", "label": "Fallback intro", "info": "Used with the fallback table below, for products that have no size guide page.", "default": "<p>Measurements are in centimetres. Measure around the fullest part of your chest and your natural waist. Between sizes? Size up for a relaxed fit.</p>" },
     { "type": "textarea", "id": "size_guide_table", "label": "Fallback size guide table", "info": "Only used for products with no size guide page (product metafield custom.size_guide). One row per line, columns separated by |; the first line is the header. Leave empty to show no Size guide link on those products." },
-    { "type": "header", "content": "Shop app and checkout buttons" },
-    { "type": "checkbox", "id": "show_follow_on_shop", "label": "Show the Follow on Shop button", "info": "Shopify's own Shop app button, under Add to Bag. It only appears once Follow on Shop is switched on in Shopify admin: Sales channels > Shop > Settings.", "default": true },
-    { "type": "checkbox", "id": "show_shop_pay", "label": "Show Shop Pay and express checkout buttons", "info": "Also under Add to Bag. Which buttons appear (Shop Pay, Apple Pay, Google Pay) depends on the payment methods enabled in your Shopify checkout settings.", "default": false },
+    { "type": "header", "content": "Checkout buttons" },
+    { "type": "checkbox", "id": "show_shop_pay", "label": "Show Shop Pay and express checkout buttons", "info": "Under Add to Bag. Which buttons appear (Shop Pay, Apple Pay, Google Pay) depends on the payment methods enabled in your Shopify checkout settings.", "default": true },
     {
       "type": "richtext",
       "id": "size_fit_text",

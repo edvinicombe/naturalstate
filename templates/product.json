@@ -15,7 +15,6 @@
         "size_guide_heading": "Size guide",
         "size_guide_intro": "<p>Measurements are in centimetres. Measure around the fullest part of your chest and your natural waist. Between sizes? Size up for a relaxed fit.</p>",
         "size_guide_table": "",
-        "show_follow_on_shop": true,
         "show_shop_pay": true,
         "size_fit_text": "<p>Runs true to size. If you're between sizes, we recommend sizing up for a relaxed fit.</p>"
       }
@@ -41,7 +40,7 @@
       "type": "related-products",
       "settings": {
         "heading": "You Might Also Like",
-        "limit": 48
+        "limit": 4
       }
     }
   },
