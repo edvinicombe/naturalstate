@@ -1,3 +1,15 @@
+{%- comment -%}
+  Size guide: each product can point to its own page through the product metafield custom.size_guide
+  (type: Page). The page's content fills the modal. Products without one fall back to the table in
+  this section's settings, and show no Size guide link when that is empty too.
+{%- endcomment -%}
+{%- assign guide_page = product.metafields.custom.size_guide.value -%}
+{%- assign guide_mode = '' -%}
+{%- if guide_page != blank and guide_page.content != blank -%}
+  {%- assign guide_mode = 'page' -%}
+{%- elsif section.settings.size_guide_table != blank -%}
+  {%- assign guide_mode = 'table' -%}
+{%- endif -%}
 {%- capture breadcrumb_links -%}
   <a href="{{ routes.root_url }}">Home</a>
   {%- if product.collections.first %} / <a href="{{ product.collections.first.url }}">{{ product.collections.first.title }}</a>{% endif %}
@@ -90,7 +102,7 @@
           <div style="margin-bottom:24px;">
             <div class="option-label">
               <span>{{ option.name }}</span>
-              {%- if option.name == 'Size' and section.settings.size_guide_table != blank -%}<button type="button" class="size-guide-link" data-size-guide-open>Size guide</button>{%- endif -%}
+              {%- if option.name == 'Size' and guide_mode != blank -%}<button type="button" class="size-guide-link" data-size-guide-open>Size guide</button>{%- endif -%}
             </div>
             <div class="swatches">
               {%- for value in option.values -%}
@@ -161,7 +173,7 @@
   </div>
 </div>
 
-{%- if section.settings.size_guide_table != blank -%}
+{%- if guide_mode != blank -%}
   {%- assign guide_rows = section.settings.size_guide_table | newline_to_br | split: '<br />' -%}
   <dialog class="size-guide" id="SizeGuide" aria-labelledby="SizeGuideTitle" data-size-guide>
     <div class="size-guide__panel">
@@ -169,32 +181,36 @@
         <h2 class="h3" id="SizeGuideTitle">{{ section.settings.size_guide_heading }}</h2>
         <button type="button" class="size-guide__close" data-size-guide-close aria-label="Close size guide">{%- render 'icon', name: 'close' -%}</button>
       </div>
-      {%- if section.settings.size_guide_intro != blank -%}
-        <div class="size-guide__intro rte">{{ section.settings.size_guide_intro }}</div>
-      {%- endif -%}
-      <div class="size-guide__scroll">
-        <table class="size-guide__table">
-          {%- assign row_index = 0 -%}
-          {%- for row in guide_rows -%}
-            {%- if row contains '|' -%}
-              {%- assign cells = row | split: '|' -%}
-              {%- if row_index == 0 -%}
-                <thead><tr>
-                  {%- for cell in cells -%}<th scope="col">{{ cell | strip }}</th>{%- endfor -%}
-                </tr></thead><tbody>
-              {%- else -%}
-                <tr>
-                  {%- for cell in cells -%}
-                    {%- if forloop.first -%}<th scope="row">{{ cell | strip }}</th>{%- else -%}<td>{{ cell | strip }}</td>{%- endif -%}
-                  {%- endfor -%}
-                </tr>
+      {%- if guide_mode == 'page' -%}
+        <div class="size-guide__scroll size-guide__content rte">{{ guide_page.content }}</div>
+      {%- else -%}
+        {%- if section.settings.size_guide_intro != blank -%}
+          <div class="size-guide__intro rte">{{ section.settings.size_guide_intro }}</div>
+        {%- endif -%}
+        <div class="size-guide__scroll">
+          <table class="size-guide__table">
+            {%- assign row_index = 0 -%}
+            {%- for row in guide_rows -%}
+              {%- if row contains '|' -%}
+                {%- assign cells = row | split: '|' -%}
+                {%- if row_index == 0 -%}
+                  <thead><tr>
+                    {%- for cell in cells -%}<th scope="col">{{ cell | strip }}</th>{%- endfor -%}
+                  </tr></thead><tbody>
+                {%- else -%}
+                  <tr>
+                    {%- for cell in cells -%}
+                      {%- if forloop.first -%}<th scope="row">{{ cell | strip }}</th>{%- else -%}<td>{{ cell | strip }}</td>{%- endif -%}
+                    {%- endfor -%}
+                  </tr>
+                {%- endif -%}
+                {%- assign row_index = row_index | plus: 1 -%}
               {%- endif -%}
-              {%- assign row_index = row_index | plus: 1 -%}
-            {%- endif -%}
-          {%- endfor -%}
-          </tbody>
-        </table>
-      </div>
+            {%- endfor -%}
+            </tbody>
+          </table>
+        </div>
+      {%- endif -%}
     </div>
   </dialog>
 {%- endif -%}
@@ -205,8 +221,8 @@
   "settings": [
     { "type": "header", "content": "Size guide" },
     { "type": "text", "id": "size_guide_heading", "label": "Size guide heading", "default": "Size guide" },
-    { "type": "richtext", "id": "size_guide_intro", "label": "Size guide intro", "default": "<p>Measurements are in centimetres. Measure around the fullest part of your chest and your natural waist. Between sizes? Size up for a relaxed fit.</p>" },
-    { "type": "textarea", "id": "size_guide_table", "label": "Size guide table", "info": "One row per line, columns separated by |. The first line is the header row. Empty = no Size guide link. The default values are examples: replace them with your own measurements.", "default": "Size | Chest (cm) | Waist (cm)\nXS | 84-89 | 70-75\nS | 90-95 | 76-81\nM | 96-101 | 82-87\nL | 102-107 | 88-93\nXL | 108-113 | 94-99" },
+    { "type": "richtext", "id": "size_guide_intro", "label": "Fallback intro", "info": "Used with the fallback table below, for products that have no size guide page.", "default": "<p>Measurements are in centimetres. Measure around the fullest part of your chest and your natural waist. Between sizes? Size up for a relaxed fit.</p>" },
+    { "type": "textarea", "id": "size_guide_table", "label": "Fallback size guide table", "info": "Only used for products with no size guide page (product metafield custom.size_guide). One row per line, columns separated by |; the first line is the header. Leave empty to show no Size guide link on those products." },
     { "type": "header", "content": "Shop app and checkout buttons" },
     { "type": "checkbox", "id": "show_follow_on_shop", "label": "Show the Follow on Shop button", "info": "Shopify's own Shop app button, under Add to Bag. It only appears once Follow on Shop is switched on in Shopify admin: Sales channels > Shop > Settings.", "default": true },
     { "type": "checkbox", "id": "show_shop_pay", "label": "Show Shop Pay and express checkout buttons", "info": "Also under Add to Bag. Which buttons appear (Shop Pay, Apple Pay, Google Pay) depends on the payment methods enabled in your Shopify checkout settings.", "default": false },
