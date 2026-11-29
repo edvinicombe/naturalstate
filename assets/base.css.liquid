@@ -1104,6 +1104,15 @@ body:has(.hero--header-light) .site-header--transparent .site-header__logo img {
 .swatch.unavailable { opacity: 0.3; text-decoration: line-through; cursor: not-allowed; }
 
 .product-actions { display: flex; flex-direction: column; gap: var(--sp-2); margin-top: var(--sp-1); }
+/* Shopify's dynamic checkout buttons (Shop Pay etc.): match the Add to Bag button's height and pill shape */
+.product-actions .shopify-payment-button {
+  --shopify-accelerated-checkout-button-block-size: var(--sp-7);
+  --shopify-accelerated-checkout-button-border-radius: 999px;
+  --shopify-accelerated-checkout-button-inline-size: 100%;
+  width: 100%;
+}
+.product-actions .shopify-payment-button__button { width: 100%; min-height: var(--sp-7); border-radius: 999px; }
+.product-actions .shopify-payment-button__more-options { display: none; }
 
 .accordion { margin-top: var(--sp-4); border-top: 1px solid var(--border); }
 .accordion details { border-bottom: 1px solid var(--border); }

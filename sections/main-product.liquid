@@ -121,8 +121,8 @@
               Sold Out
             {%- endif -%}
           </button>
-          {%- if section.settings.shop_label != blank -%}
-            <a href="{{ section.settings.shop_link | default: routes.all_products_collection_url }}" class="btn btn--ghost btn--full btn--lg">{{ section.settings.shop_label }}</a>
+          {%- if section.settings.show_shop_pay and product.selected_or_first_available_variant.available -%}
+            {{ form | payment_button }}
           {%- endif -%}
         </div>
       {%- endform -%}
@@ -158,8 +158,7 @@
 {
   "name": "Product",
   "settings": [
-    { "type": "text", "id": "shop_label", "label": "Shop button label", "info": "Sits under Add to Bag. Leave empty to hide it.", "default": "Shop" },
-    { "type": "url", "id": "shop_link", "label": "Shop button link", "info": "Empty = all products." },
+    { "type": "checkbox", "id": "show_shop_pay", "label": "Show Shop Pay and express checkout buttons", "info": "Shown under Add to Bag. Which buttons appear (Shop Pay, Apple Pay, Google Pay) depends on the payment methods enabled in your Shopify checkout settings.", "default": true },
     {
       "type": "richtext",
       "id": "size_fit_text",
