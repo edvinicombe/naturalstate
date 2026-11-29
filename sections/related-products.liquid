@@ -1,7 +1,8 @@
 {%- assign related_count = 0 -%}
+{%- assign related_max = section.settings.limit | default: 4 | at_most: 4 -%}
 {%- capture related_cards -%}
-  {%- for p in collections.all.products limit: 50 -%}
-    {%- if p.id != product.id and related_count < section.settings.limit -%}
+  {%- for p in collections.all.products limit: 8 -%}
+    {%- if p.id != product.id and related_count < related_max -%}
       {%- render 'product-card', product: p -%}
       {%- assign related_count = related_count | plus: 1 -%}
     {%- endif -%}
@@ -26,7 +27,7 @@
   "name": "You Might Also Like",
   "settings": [
     { "type": "text",  "id": "heading", "label": "Heading", "default": "You Might Also Like" },
-    { "type": "range", "id": "limit",   "label": "Max products", "info": "Shows the rest of the catalogue, up to this many products.", "min": 4, "max": 48, "step": 4, "default": 48 }
+    { "type": "range", "id": "limit",   "label": "Max products", "info": "Other products from the catalogue. Four is the most it will show.", "min": 1, "max": 4, "step": 1, "default": 4 }
   ]
 }
 {% endschema %}

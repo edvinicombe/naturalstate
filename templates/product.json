@@ -40,7 +40,7 @@
       "type": "related-products",
       "settings": {
         "heading": "You Might Also Like",
-        "limit": 48
+        "limit": 4
       }
     }
   },
