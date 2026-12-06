@@ -31,22 +31,32 @@
     <img class="hero__bg" src="{{ section.settings.hero_image | image_url: width: 2400 }}" alt="" loading="eager" width="2400" height="1600">
   {%- endif -%}
   <div class="hero__content page-width">
-    {%- if section.settings.heading_image != blank -%}
-      <h1 class="hero__logo-heading">
-        <img class="hero__logo" src="{{ section.settings.heading_image | image_url: width: 1600 }}" alt="{{ section.settings.heading_alt | default: shop.name | escape }}" width="{{ section.settings.heading_image.width }}" height="{{ section.settings.heading_image.height }}" style="--hero-logo-w: {{ section.settings.logo_width }}rem;">
-      </h1>
-    {%- elsif section.settings.use_default_logo -%}
-      <h1 class="hero__logo-heading">
-        <img class="hero__logo" src="{{ 'motto-feel-the-run-white.svg' | asset_url }}" alt="{{ section.settings.heading_alt | default: 'Feel The Run' | escape }}" width="966" height="960" style="--hero-logo-w: {{ section.settings.logo_width }}rem;">
-      </h1>
-    {%- else -%}
+    {%- if section.settings.heading_style == 'text' -%}
       <h1 class="h1">{{ section.settings.hero_heading }}</h1>
+    {%- else -%}
+      {%- if section.settings.heading_image != blank -%}
+        {%- assign logo_src = section.settings.heading_image | image_url: width: 1600 -%}
+        {%- assign logo_w = section.settings.heading_image.width -%}
+        {%- assign logo_h = section.settings.heading_image.height -%}
+        {%- assign logo_alt = section.settings.heading_alt | default: shop.name -%}
+      {%- else -%}
+        {%- assign logo_src = 'motto-feel-the-run-white.svg' | asset_url -%}
+        {%- assign logo_w = 966 -%}
+        {%- assign logo_h = 960 -%}
+        {%- assign logo_alt = section.settings.heading_alt | default: 'Feel The Run' -%}
+      {%- endif -%}
+      <h1 class="hero__logo-heading">
+        <img class="hero__logo" src="{{ logo_src }}" alt="{{ logo_alt | escape }}" width="{{ logo_w }}" height="{{ logo_h }}" style="--hero-logo-w: {{ section.settings.logo_width }}rem;">
+      </h1>
+    {%- endif -%}
+    {%- if section.settings.hero_subtext != blank -%}
+      <p class="hero__subtext">{{ section.settings.hero_subtext }}</p>
     {%- endif -%}
     {%- if section.blocks.size > 0 -%}
       <div class="hero__actions">
         {%- for block in section.blocks -%}
           {%- if block.settings.label != blank -%}
-            {%- if block.settings.tag != blank -%}
+            {%- if block.settings.link_to == 'tag' and block.settings.tag != blank -%}
               {%- assign cta_collection = block.settings.collection | default: collections.all -%}
               {%- assign cta_tag = block.settings.tag | handleize -%}
               {%- assign cta_url = cta_collection.url | append: '/' | append: cta_tag -%}
@@ -66,19 +76,26 @@
   "name": "Hero",
   "settings": [
     { "type": "header", "content": "Background" },
-    { "type": "image_picker", "id": "hero_image",   "label": "Background image", "info": "Also shown while a video loads, and for visitors who prefer reduced motion." },
-    { "type": "video",        "id": "hero_video",   "label": "Background video", "info": "Optional. Upload an MP4 under Content > Files, then pick it here. Plays muted on a loop, behind the heading." },
-    { "type": "checkbox",     "id": "show_demo_video", "label": "Show the built-in Feel The Run film", "info": "A 20-second loop: an AI-animated run down the wet mountain road, then slow moments from the brand photography. Used only until you pick your own video above. Untick to use the background image alone.", "default": true },
-    { "type": "select", "id": "header_style", "label": "Header text over the hero", "info": "Use light for dark footage or photos, dark for bright ones.", "default": "light", "options": [
+    { "type": "image_picker", "id": "hero_image", "label": "Image", "info": "Also shown while a video loads, and for visitors who prefer reduced motion." },
+    { "type": "video", "id": "hero_video", "label": "Video", "info": "Optional. Upload an MP4 under Content > Files, then pick it here. Plays muted on a loop." },
+    { "type": "checkbox", "id": "show_demo_video", "label": "Use the built-in Feel The Run film", "info": "A 20-second loop, used only while no video is picked above. Untick to show the image alone.", "default": true },
+    { "type": "select", "id": "header_style", "label": "Header text colour", "info": "Light for dark footage or photos, dark for bright ones.", "default": "light", "options": [
       { "value": "light", "label": "Light (white)" },
       { "value": "dark",  "label": "Dark (black)" }
     ] },
+
     { "type": "header", "content": "Heading" },
-    { "type": "image_picker", "id": "heading_image", "label": "Heading image", "info": "Upload a logo or wordmark to show instead of the text heading. A PNG or SVG with a transparent background works best." },
-    { "type": "checkbox",     "id": "use_default_logo", "label": "Use the white Feel The Run logo", "info": "Shown when no heading image is uploaded. Untick to use the text heading below instead.", "default": true },
-    { "type": "range",        "id": "logo_width", "label": "Heading image width", "min": 12, "max": 40, "step": 2, "unit": "rem", "default": 28 },
-    { "type": "text",         "id": "heading_alt", "label": "Heading image description", "info": "Read by screen readers and search engines.", "default": "Feel The Run" },
-    { "type": "text",         "id": "hero_heading", "label": "Text heading (when no image or logo)",  "default": "Engineered for the long run" }
+    { "type": "select", "id": "heading_style", "label": "Heading type", "default": "image", "options": [
+      { "value": "image", "label": "Logo image" },
+      { "value": "text",  "label": "Text" }
+    ] },
+    { "type": "image_picker", "id": "heading_image", "label": "Logo image", "info": "PNG or SVG with a transparent background. Leave empty to use the white Feel The Run logo.", "visible_if": "{{ section.settings.heading_style == 'image' }}" },
+    { "type": "range", "id": "logo_width", "label": "Logo width", "min": 12, "max": 40, "step": 2, "unit": "rem", "default": 28, "visible_if": "{{ section.settings.heading_style == 'image' }}" },
+    { "type": "text", "id": "heading_alt", "label": "Logo description", "info": "Read by screen readers and search engines.", "default": "Feel The Run", "visible_if": "{{ section.settings.heading_style == 'image' }}" },
+    { "type": "text", "id": "hero_heading", "label": "Heading text", "default": "Engineered for the long run", "visible_if": "{{ section.settings.heading_style == 'text' }}" },
+
+    { "type": "header", "content": "Text under the heading" },
+    { "type": "text", "id": "hero_subtext", "label": "Line of text", "info": "Sits between the heading and the buttons. Leave empty for none." }
   ],
   "blocks": [
     {
@@ -87,13 +104,17 @@
       "limit": 4,
       "settings": [
         { "type": "text", "id": "label", "label": "Label", "default": "Shop the collection" },
-        { "type": "url",  "id": "link",  "label": "Link", "info": "Ignored when a product tag is set below." },
-        { "type": "text", "id": "tag", "label": "Product tag", "info": "Optional. Links to the products with this tag, e.g. womens. Overrides the link above." },
-        { "type": "collection", "id": "collection", "label": "Tag within collection", "info": "Only used with a product tag. Leave empty for all products." },
         { "type": "select", "id": "style", "label": "Style", "default": "solid", "options": [
           { "value": "solid",   "label": "Solid white" },
           { "value": "outline", "label": "Outline" }
-        ] }
+        ] },
+        { "type": "select", "id": "link_to", "label": "Links to", "default": "link", "options": [
+          { "value": "link", "label": "A page or collection" },
+          { "value": "tag",  "label": "Products with a tag" }
+        ] },
+        { "type": "url", "id": "link", "label": "Link", "visible_if": "{{ block.settings.link_to == 'link' }}" },
+        { "type": "text", "id": "tag", "label": "Product tag", "info": "For example: womens", "visible_if": "{{ block.settings.link_to == 'tag' }}" },
+        { "type": "collection", "id": "collection", "label": "Only within collection", "info": "Leave empty to search all products.", "visible_if": "{{ block.settings.link_to == 'tag' }}" }
       ]
     }
   ],
