@@ -40,9 +40,6 @@
         <img class="hero__logo" src="{{ 'motto-feel-the-run-white.svg' | asset_url }}" alt="{{ section.settings.heading_alt | default: 'Feel The Run' | escape }}" width="966" height="960" style="--hero-logo-w: {{ section.settings.logo_width }}rem;">
       </h1>
     {%- else -%}
-      {%- if section.settings.hero_eyebrow != blank -%}
-        <p class="eyebrow">{{ section.settings.hero_eyebrow }}</p>
-      {%- endif -%}
       <h1 class="h1">{{ section.settings.hero_heading }}</h1>
     {%- endif -%}
     {%- if section.blocks.size > 0 -%}
@@ -81,7 +78,6 @@
     { "type": "checkbox",     "id": "use_default_logo", "label": "Use the white Feel The Run logo", "info": "Shown when no heading image is uploaded. Untick to use the text heading below instead.", "default": true },
     { "type": "range",        "id": "logo_width", "label": "Heading image width", "min": 12, "max": 40, "step": 2, "unit": "rem", "default": 28 },
     { "type": "text",         "id": "heading_alt", "label": "Heading image description", "info": "Read by screen readers and search engines.", "default": "Feel The Run" },
-    { "type": "text",         "id": "hero_eyebrow", "label": "Eyebrow (text heading only)", "default": "New Season" },
     { "type": "text",         "id": "hero_heading", "label": "Text heading (when no image or logo)",  "default": "Engineered for the long run" }
   ],
   "blocks": [
