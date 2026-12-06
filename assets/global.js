@@ -570,8 +570,9 @@ document.addEventListener('DOMContentLoaded', function () {
       return words;
     }
 
-    var STAGGER = 35;      // ms between words
-    var BASE = 150;        // ms before the first word, so the background leads
+    var mobileMQ = window.matchMedia('(max-width: 749px)');
+    var probe = sec.querySelector('[data-story-probe]');
+    var STAGGER = 35, BASE = 150;   // ms between words / before the first word, so the background leads
     var states = Array.prototype.map.call(stateEls, function (el) {
       var text = el.querySelector('.mstory__text');
       var words = text ? splitWords(text) : [];
@@ -584,13 +585,26 @@ document.addEventListener('DOMContentLoaded', function () {
       });
       var label = el.querySelector('.mstory__label');
       if (label) { label.classList.add('mstory__r'); label.style.setProperty('--d', BASE + 'ms'); }
-      // every item gets a fixed delay; the whole slide always plays out in full, whatever the scroll speed
-      words.forEach(function (w) {
-        w.el.classList.add('mstory__r');
-        w.el.style.setProperty('--d', (BASE + w.pos * STAGGER) + 'ms');
-      });
-      return { el: el, img: el.querySelector('.mstory__img') };
+      words.forEach(function (w) { w.el.classList.add('mstory__r'); });
+      return { el: el, words: words, label: label };
     });
+
+    // every item gets a fixed delay, so a slide always plays out in full whatever the scroll speed; phones get a tighter rhythm
+    function setTimings() {
+      STAGGER = mobileMQ.matches ? 20 : 35;
+      BASE = mobileMQ.matches ? 60 : 150;
+      states.forEach(function (s) {
+        if (s.label) s.label.style.setProperty('--d', BASE + 'ms');
+        s.words.forEach(function (w) { w.el.style.setProperty('--d', (BASE + w.pos * STAGGER) + 'ms'); });
+      });
+    }
+    setTimings();
+    if (mobileMQ.addEventListener) mobileMQ.addEventListener('change', setTimings);
+
+    // The largest the viewport gets (address bar hidden). Measured on resize only, so scroll maths stays steady while a phone's toolbar moves.
+    var vh = window.innerHeight;
+    function measure() { vh = (probe && probe.offsetHeight) || window.innerHeight; }
+    measure();
 
     sec.setAttribute('data-ready', '');
     var current = -2, ticking = false;
@@ -598,35 +612,33 @@ document.addEventListener('DOMContentLoaded', function () {
     function update() {
       ticking = false;
       var r = sec.getBoundingClientRect();
-      var dist = r.height - window.innerHeight;
-      var hold = (parseFloat(sec.getAttribute('data-hold')) || 0) / 100 * window.innerHeight;   // extra scroll spent on the last slide
-      var travel = dist - hold;
+      var n = states.length, m = mobileMQ.matches;
+      var step = parseFloat(sec.getAttribute(m ? 'data-step-m' : 'data-step')) || 0;
+      var travelVh = m ? n * step : Math.max(n * step - 100, 40);    // must match --travel in the stylesheet
+      var travel = travelVh / 100 * vh;
       var p = travel > 0 ? clamp(-r.top / travel) : 0;
-      var x = p * states.length;           // 0 .. n, one unit per slide
+      var x = p * n;                       // 0 .. n, one unit per slide
       var raw = x + 0.12;                  // a slide takes over slightly before its boundary
-      var idx = Math.min(states.length - 1, Math.floor(raw));
+      var idx = Math.min(n - 1, Math.floor(raw));
 
       // the first slide's words start once the section scrolls into view
-      if (r.top > window.innerHeight * 0.35) idx = -1;
+      if (r.top > vh * 0.35) idx = -1;
 
       // hysteresis so hovering on a boundary doesn't flicker
       if (current >= 0 && idx !== current && idx >= 0 && Math.abs(raw - (current + 0.5)) < 0.5 + 0.04) idx = current;
-
-      states.forEach(function (s, i) {
-        if (s.img) s.img.style.transform = 'scale(' + (1.12 - 0.12 * clamp((x - i + 0.25) / 1.25)).toFixed(4) + ')';
-      });
 
       if (idx === current) return;
       current = idx;
       stateEls.forEach(function (el, i) {
         el.classList.toggle('is-in', i <= Math.max(idx, 0));    // earlier slides stay underneath
+        el.classList.toggle('is-seen', i <= idx);               // photo settles once, the first time its slide arrives
         el.classList.toggle('is-active', i === idx);            // the slide whose words are showing
       });
       dots.forEach(function (d, i) { d.classList.toggle('is-active', i === Math.max(idx, 0)); });
     }
     function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
+    window.addEventListener('resize', function () { measure(); onScroll(); });
     update();
   });
 
