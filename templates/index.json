@@ -19,7 +19,8 @@
             "link": "",
             "tag": "mens",
             "collection": "",
-            "style": "solid"
+            "style": "solid",
+            "link_to": "tag"
           }
         },
         "cta_main": {
@@ -29,7 +30,8 @@
             "link": "",
             "tag": "womens",
             "collection": "",
-            "style": "solid"
+            "style": "solid",
+            "link_to": "tag"
           }
         }
       },
@@ -41,10 +43,11 @@
         "hero_image": "shopify://shop_images/feeltherun.png",
         "show_demo_video": false,
         "header_style": "light",
-        "use_default_logo": true,
+        "heading_style": "image",
         "logo_width": 34,
         "heading_alt": "Feel The Run",
-        "hero_heading": "Alternative running apparel for those chasing nothing but the feeling"
+        "hero_heading": "Alternative running apparel for those chasing nothing but the feeling",
+        "hero_subtext": ""
       }
     },
     "split": {

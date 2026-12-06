@@ -436,6 +436,9 @@ body:has(.hero--header-light) .site-header--transparent .site-header__logo img {
 .hero__content { text-align: center; }
 .hero__content .eyebrow { color: rgba(245,243,239,0.7); margin-bottom: 16px; }
 .hero__content h1 { color: #f5f3ef; margin-bottom: var(--sp-4); max-width: 34ch; margin-inline: auto; }
+.hero__content h1:has(+ .hero__subtext) { margin-bottom: var(--sp-2); }
+.hero__content .hero__logo-heading:has(+ .hero__subtext) { margin-bottom: var(--sp-2); }
+.hero__subtext { margin: 0 auto var(--sp-4); max-width: 44ch; color: #f5f3ef; font-size: var(--fs-20); line-height: var(--lh-20); }
 .hero__actions { display: flex; gap: var(--sp-2); flex-wrap: wrap; justify-content: center; }
 .hero__content .hero__logo-heading { margin: 0 0 var(--sp-4); max-width: none; line-height: 0; }
 .hero__logo { width: min(var(--hero-logo-w, 28rem), 80vw, 38vh, 38svh); height: auto; margin-inline: auto; }
