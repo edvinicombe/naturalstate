@@ -39,9 +39,9 @@
       ],
       "settings": {
         "hero_image": "shopify://shop_images/feeltherun.png",
-        "show_demo_video": true,
+        "show_demo_video": false,
         "header_style": "light",
-        "use_default_logo": false,
+        "use_default_logo": true,
         "logo_width": 34,
         "heading_alt": "Feel The Run",
         "hero_eyebrow": "New Season",
