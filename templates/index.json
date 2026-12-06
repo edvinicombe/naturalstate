@@ -16,22 +16,22 @@
           "type": "cta",
           "settings": {
             "label": "Shop mens",
+            "style": "solid",
+            "link_to": "tag",
             "link": "",
             "tag": "mens",
-            "collection": "",
-            "style": "solid",
-            "link_to": "tag"
+            "collection": ""
           }
         },
         "cta_main": {
           "type": "cta",
           "settings": {
             "label": "Shop womens",
+            "style": "solid",
+            "link_to": "tag",
             "link": "",
             "tag": "womens",
-            "collection": "",
-            "style": "solid",
-            "link_to": "tag"
+            "collection": ""
           }
         }
       },
@@ -47,7 +47,7 @@
         "logo_width": 34,
         "heading_alt": "Feel The Run",
         "hero_heading": "Alternative running apparel for those chasing nothing but the feeling",
-        "hero_subtext": ""
+        "hero_subtext": "Running gear built for your natural state. Drop 01, out now."
       }
     },
     "split": {
@@ -132,6 +132,8 @@
         "font_style": "display",
         "scroll_length": 140,
         "hold": 100,
+        "scroll_length_mobile": 50,
+        "hold_mobile": 20,
         "show_progress": true
       }
     },
