@@ -1,85 +1,8 @@
 /* Natural State Running Gear — global.js */
 document.addEventListener('DOMContentLoaded', function () {
 
-  /* ── Mobile drawer ── */
-  var drawer = document.getElementById('MobileDrawer');
-  document.getElementById('DrawerOpen')?.addEventListener('click', function () {
-    drawer?.classList.add('open');
-  });
-  document.getElementById('DrawerClose')?.addEventListener('click', function () {
-    drawer?.classList.remove('open');
-  });
-  drawer?.querySelectorAll('a').forEach(function (a) {
-    a.addEventListener('click', function () { drawer.classList.remove('open'); });
-  });
-
-  /* ── Product gallery hover zoom: the image follows the cursor inside its frame ── */
-  var galleryFrame = document.querySelector('.gallery__main');
-  if (galleryFrame && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    galleryFrame.addEventListener('mousemove', function (e) {
-      var r = galleryFrame.getBoundingClientRect();
-      galleryFrame.style.setProperty('--zoom-x', ((e.clientX - r.left) / r.width * 100) + '%');
-      galleryFrame.style.setProperty('--zoom-y', ((e.clientY - r.top) / r.height * 100) + '%');
-    });
-    galleryFrame.addEventListener('mouseleave', function () {
-      galleryFrame.style.removeProperty('--zoom-x');
-      galleryFrame.style.removeProperty('--zoom-y');
-    });
-  }
-
-  /* ── Size guide modal ── */
-  var sizeGuide = document.querySelector('[data-size-guide]');
-  if (sizeGuide && typeof sizeGuide.showModal === 'function') {
-    document.querySelectorAll('[data-size-guide-open]').forEach(function (btn) {
-      btn.addEventListener('click', function () { sizeGuide.showModal(); });
-    });
-    sizeGuide.querySelector('[data-size-guide-close]')?.addEventListener('click', function () { sizeGuide.close(); });
-    sizeGuide.addEventListener('click', function (e) { if (e.target === sizeGuide) sizeGuide.close(); });
-  }
-
-  /* ── Product gallery thumbs ── */
-  document.querySelectorAll('.gallery__thumb').forEach(function (thumb) {
-    thumb.addEventListener('click', function () {
-      var src = thumb.dataset.src;
-      var main = document.getElementById('GalleryMain');
-      if (main && src) main.src = src;
-      document.querySelectorAll('.gallery__thumb').forEach(function (t) { t.classList.remove('active'); });
-      thumb.classList.add('active');
-    });
-  });
-
-  /* ── Variant swatch → hidden select sync ── */
-  var select = document.getElementById('VariantSelect');
-  if (select) {
-    document.querySelectorAll('.swatch').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        btn.closest('.swatches').querySelectorAll('.swatch').forEach(function (s) { s.classList.remove('active'); });
-        btn.classList.add('active');
-        syncVariant();
-      });
-    });
-
-    function syncVariant() {
-      var values = [];
-      document.querySelectorAll('.swatches').forEach(function (group) {
-        var active = group.querySelector('.swatch.active');
-        if (active) values.push(active.dataset.value);
-      });
-      var label = values.join(' / ');
-      var matched = Array.from(select.options).find(function (o) { return o.text.includes(label); });
-      if (matched) {
-        select.value = matched.value;
-        var avail = !matched.disabled;
-        var btn = document.getElementById('AddToCart');
-        if (btn) {
-          btn.disabled = !avail;
-          btn.textContent = avail ? 'Add to Bag — ' + matched.dataset.price : 'Sold Out';
-        }
-        var saveBtn = document.getElementById('SaveProduct');
-        if (saveBtn) saveBtn.dataset.price = matched.dataset.price;
-      }
-    }
-  }
+  /* Shared helpers and page-wide (delegated) listeners are set up once. Anything bound to a particular element
+     lives in init(root), which runs for the whole page and again for each section the theme editor re-renders. */
 
   /* ── Saved products (wishlist) ── */
   var SAVED_KEY = 'ns_saved_products';
@@ -126,8 +49,6 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  updateSavedCount();
-
   /* ── Save hearts: product page + product cards ── */
   function refreshSaveButtons() {
     document.querySelectorAll('[data-save]').forEach(function (btn) {
@@ -138,7 +59,6 @@ document.addEventListener('DOMContentLoaded', function () {
       btn.setAttribute('aria-label', (saved ? 'Remove from saved: ' : 'Save: ') + title);
     });
   }
-  refreshSaveButtons();
   document.addEventListener('click', function (e) {
     var btn = e.target.closest('[data-save]');
     if (!btn) return;
@@ -261,10 +181,9 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 
   /* ── Saved products drawer ── */
-  var savedGrid = document.getElementById('SavedGrid');
-  var savedEmpty = document.getElementById('SavedEmpty');
-
   function renderSavedGrid() {
+    var savedGrid = document.getElementById('SavedGrid');
+    var savedEmpty = document.getElementById('SavedEmpty');
     if (!savedGrid) return;
     savedGrid.innerHTML = '';
     var savedItems = getSaved();
@@ -324,25 +243,13 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  renderSavedGrid();
-
-  var savedDrawer = document.getElementById('SavedDrawer');
   function openSavedDrawer() {
     renderSavedGrid();
-    savedDrawer?.classList.add('open');
+    document.getElementById('SavedDrawer')?.classList.add('open');
   }
-  document.getElementById('SavedOpen')?.addEventListener('click', openSavedDrawer);
-  document.getElementById('SavedOpenMobile')?.addEventListener('click', function () {
-    drawer?.classList.remove('open');
-    openSavedDrawer();
-  });
-  document.getElementById('SavedDrawerClose')?.addEventListener('click', function () {
-    savedDrawer?.classList.remove('open');
-  });
 
-  /* ── Shipping destination: remember the choice and pre-fill the checkout country ── */
+  /* ── Shipping destination: pre-fill the checkout country ── */
   var SHIP_KEY = 'ns_ship_to';
-  var shipSelect = document.querySelector('[data-ship-to-select]');
 
   function applyShipTo(name) {
     document.querySelectorAll('form[action$="/cart"]').forEach(function (form) {
@@ -359,288 +266,6 @@ document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('[data-ship-to-label]').forEach(function (el) { el.textContent = name; });
     document.querySelectorAll('[data-ship-to-note]').forEach(function (el) { el.hidden = !name; });
   }
-
-  if (shipSelect) {
-    var storedShip = null;
-    try { storedShip = localStorage.getItem(SHIP_KEY); } catch (e) {}
-    if (storedShip) {
-      var match = Array.from(shipSelect.options).find(function (o) { return o.value === storedShip; });
-      if (match) shipSelect.value = storedShip;
-    }
-    var chosen = shipSelect.options[shipSelect.selectedIndex];
-    if (chosen) applyShipTo(chosen.dataset.name || chosen.text);
-    shipSelect.addEventListener('change', function () {
-      var opt = shipSelect.options[shipSelect.selectedIndex];
-      try { localStorage.setItem(SHIP_KEY, shipSelect.value); } catch (e) {}
-      applyShipTo(opt.dataset.name || opt.text);
-    });
-  }
-
-  /* ── Footer country selector: submit on change ── */
-  document.querySelectorAll('[data-localization-select]').forEach(function (sel) {
-    sel.addEventListener('change', function () {
-      var form = sel.closest('form');
-      if (form) form.submit();
-    });
-  });
-
-  /* ── Reviews: side panel ── */
-  var reviewPanel = document.getElementById('ReviewPanel');
-  var reviewLastFocus = null;
-
-  function openReviewPanel() {
-    if (!reviewPanel) return;
-    reviewLastFocus = document.activeElement;
-    reviewPanel.classList.add('is-open');
-    reviewPanel.setAttribute('aria-hidden', 'false');
-    document.documentElement.classList.add('no-scroll');
-    setTimeout(function () {
-      var first = reviewPanel.querySelector('input:not([type=hidden]), select, textarea') ||
-                  reviewPanel.querySelector('[data-review-close]');
-      if (first) first.focus({ preventScroll: true });
-    }, 60);
-  }
-
-  function closeReviewPanel() {
-    if (!reviewPanel) return;
-    reviewPanel.classList.remove('is-open');
-    reviewPanel.setAttribute('aria-hidden', 'true');
-    document.documentElement.classList.remove('no-scroll');
-    if (reviewLastFocus && reviewLastFocus.focus) reviewLastFocus.focus({ preventScroll: true });
-  }
-
-  document.querySelectorAll('[data-review-open]').forEach(function (btn) {
-    btn.addEventListener('click', openReviewPanel);
-  });
-  document.querySelectorAll('[data-review-close]').forEach(function (el) {
-    el.addEventListener('click', closeReviewPanel);
-  });
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && reviewPanel && reviewPanel.classList.contains('is-open')) closeReviewPanel();
-  });
-  if (reviewPanel && reviewPanel.dataset.openOnLoad === 'true') openReviewPanel();
-
-  /* ── Our mission: scroll rail controls ── */
-  document.querySelectorAll('[data-rail-wrap]').forEach(function (wrap) {
-    var rail = wrap.querySelector('[data-rail]');
-    var prev = wrap.querySelector('[data-rail-prev]');
-    var next = wrap.querySelector('[data-rail-next]');
-    var bar = wrap.querySelector('[data-rail-progress]');
-    if (!rail) return;
-
-    function step() {
-      var tile = rail.querySelector('li');
-      return tile ? tile.getBoundingClientRect().width + 16 : rail.clientWidth * 0.8;
-    }
-    function update() {
-      var max = rail.scrollWidth - rail.clientWidth;
-      var pos = max > 0 ? rail.scrollLeft / max : 1;
-      if (bar) bar.style.width = Math.max(rail.clientWidth / rail.scrollWidth, pos) * 100 + '%';
-      if (prev) prev.disabled = rail.scrollLeft <= 1;
-      if (next) next.disabled = rail.scrollLeft >= max - 1;
-    }
-    if (prev) prev.addEventListener('click', function () { rail.scrollBy({ left: -step(), behavior: 'smooth' }); });
-    if (next) next.addEventListener('click', function () { rail.scrollBy({ left: step(), behavior: 'smooth' }); });
-    rail.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update);
-    update();
-  });
-
-  /* ── Quality showcase: hotspots ── */
-  document.querySelectorAll('[data-hotspots]').forEach(function (stage) {
-    var spots = stage.querySelectorAll('.hotspot');
-    function closeAll(except) {
-      spots.forEach(function (s) {
-        if (s === except) return;
-        s.classList.remove('is-open');
-        var d = s.querySelector('.hotspot__dot');
-        if (d) d.setAttribute('aria-expanded', 'false');
-      });
-    }
-    spots.forEach(function (spot) {
-      var dot = spot.querySelector('.hotspot__dot');
-      if (!dot) return;
-      dot.addEventListener('click', function (e) {
-        e.stopPropagation();
-        var open = !spot.classList.contains('is-open');
-        closeAll(spot);
-        spot.classList.toggle('is-open', open);
-        dot.setAttribute('aria-expanded', open ? 'true' : 'false');
-      });
-    });
-    document.addEventListener('click', function (e) { if (!stage.contains(e.target)) closeAll(); });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAll(); });
-  });
-
-  /* ── Announcement marquee: constant speed in px/s whatever the screen or message length ── */
-  document.querySelectorAll('[data-marquee-speed]').forEach(function (bar) {
-    var speed = parseFloat(bar.getAttribute('data-marquee-speed')) || 22;
-    var track = bar.querySelector('.announcement-bar__track');
-    var group = bar.querySelector('.announcement-bar__group');
-    if (!track || !group) return;
-    function setSpeed() {
-      var w = group.getBoundingClientRect().width;
-      if (w) track.style.animationDuration = (w / speed) + 's';
-    }
-    setSpeed();
-    window.addEventListener('resize', setSpeed);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(setSpeed);
-  });
-
-  /* ── Hero background video: play/pause, and no autoplay for reduced motion ── */
-  document.querySelectorAll('[data-hero-video]').forEach(function (video) {
-    var btn = video.parentElement.querySelector('[data-hero-video-toggle]');
-    function sync() {
-      if (!btn) return;
-      var paused = video.paused;
-      btn.setAttribute('aria-pressed', paused ? 'true' : 'false');
-      btn.setAttribute('aria-label', paused ? 'Play background video' : 'Pause background video');
-    }
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      video.removeAttribute('autoplay');
-      video.pause();
-    }
-    video.addEventListener('play', sync);
-    video.addEventListener('pause', sync);
-    if (btn) btn.addEventListener('click', function () {
-      if (video.paused) { var p = video.play(); if (p && p.catch) p.catch(function () {}); } else { video.pause(); }
-    });
-    sync();
-  });
-
-  /* ── Hero: background eases into a blur as the page scrolls ── */
-  var heroReduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  document.querySelectorAll('.hero').forEach(function (hero) {
-    var bg = hero.querySelector('.hero__bg');
-    if (!bg || heroReduce) return;
-    var MAX_BLUR = 20;      // px at full scroll
-    var MAX_SCALE = 0.1;    // grows a little so blurred edges never show
-    var current = 0, target = 0, raf = 0;
-
-    function paint() {
-      bg.style.setProperty('--hero-blur', (current * MAX_BLUR).toFixed(2) + 'px');
-      bg.style.setProperty('--hero-scale', (1 + current * MAX_SCALE).toFixed(4));
-    }
-    function tick() {
-      current += (target - current) * 0.1;    // easing factor: higher = quicker catch-up
-      if (Math.abs(target - current) < 0.001) current = target;
-      paint();
-      raf = current === target ? 0 : requestAnimationFrame(tick);
-    }
-    function onScroll() {
-      var range = hero.offsetHeight * 0.7;
-      target = Math.min(Math.max(window.scrollY / range, 0), 1);
-      if (!raf) raf = requestAnimationFrame(tick);
-    }
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
-    onScroll();
-  });
-
-  /* ── Mission story: pinned stage; backgrounds and words are scrubbed directly by scroll position ── */
-  document.querySelectorAll('[data-story]').forEach(function (sec) {
-    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var stateEls = sec.querySelectorAll('[data-story-state]');
-    var dots = sec.querySelectorAll('[data-story-dot]');
-    if (reduce || stateEls.length < 2) return;
-
-    function clamp(v) { return Math.min(Math.max(v, 0), 1); }
-
-    // Split each headline into word spans (kept in line order) so words can reveal one by one
-    function splitWords(el) {
-      var words = [], line = 0, frag = document.createDocumentFragment();
-      Array.prototype.slice.call(el.childNodes).forEach(function (node) {
-        if (node.nodeType === 3) {
-          node.textContent.split(/(\s+)/).forEach(function (part) {
-            if (!part) return;
-            if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(' ')); return; }
-            var w = document.createElement('span');
-            w.className = 'mstory__w';
-            w.textContent = part;
-            frag.appendChild(w);
-            words.push({ el: w, line: line });
-          });
-        } else if (node.nodeName === 'BR') {
-          frag.appendChild(node.cloneNode());
-          line++;
-        }
-      });
-      el.textContent = '';
-      el.appendChild(frag);
-      return words;
-    }
-
-    var mobileMQ = window.matchMedia('(max-width: 749px)');
-    var probe = sec.querySelector('[data-story-probe]');
-    var STAGGER = 35, BASE = 150;   // ms between words / before the first word, so the background leads
-    var states = Array.prototype.map.call(stateEls, function (el) {
-      var text = el.querySelector('.mstory__text');
-      var words = text ? splitWords(text) : [];
-      var last = 0;                        // a short beat between lines of one headline
-      words.forEach(function (w, k) { w.pos = k + w.line * 2; last = Math.max(last, w.pos); });
-      // supporting text and the button follow the headline in the same sequence
-      ['.mstory__body', '.mstory__cta'].forEach(function (sel) {
-        var extra = el.querySelector(sel);
-        if (extra) { last += 3; words.push({ el: extra, pos: last }); }
-      });
-      var label = el.querySelector('.mstory__label');
-      if (label) { label.classList.add('mstory__r'); label.style.setProperty('--d', BASE + 'ms'); }
-      words.forEach(function (w) { w.el.classList.add('mstory__r'); });
-      return { el: el, words: words, label: label };
-    });
-
-    // every item gets a fixed delay, so a slide always plays out in full whatever the scroll speed; phones get a tighter rhythm
-    function setTimings() {
-      STAGGER = mobileMQ.matches ? 20 : 35;
-      BASE = mobileMQ.matches ? 60 : 150;
-      states.forEach(function (s) {
-        if (s.label) s.label.style.setProperty('--d', BASE + 'ms');
-        s.words.forEach(function (w) { w.el.style.setProperty('--d', (BASE + w.pos * STAGGER) + 'ms'); });
-      });
-    }
-    setTimings();
-    if (mobileMQ.addEventListener) mobileMQ.addEventListener('change', setTimings);
-
-    // The largest the viewport gets (address bar hidden). Measured on resize only, so scroll maths stays steady while a phone's toolbar moves.
-    var vh = window.innerHeight;
-    function measure() { vh = (probe && probe.offsetHeight) || window.innerHeight; }
-    measure();
-
-    sec.setAttribute('data-ready', '');
-    var current = -2, ticking = false;
-
-    function update() {
-      ticking = false;
-      var r = sec.getBoundingClientRect();
-      var n = states.length, m = mobileMQ.matches;
-      var step = parseFloat(sec.getAttribute(m ? 'data-step-m' : 'data-step')) || 0;
-      var travelVh = m ? n * step : Math.max(n * step - 100, 40);    // must match --travel in the stylesheet
-      var travel = travelVh / 100 * vh;
-      var p = travel > 0 ? clamp(-r.top / travel) : 0;
-      var x = p * n;                       // 0 .. n, one unit per slide
-      var raw = x + 0.12;                  // a slide takes over slightly before its boundary
-      var idx = Math.min(n - 1, Math.floor(raw));
-
-      // the first slide's words start once the section scrolls into view
-      if (r.top > vh * 0.35) idx = -1;
-
-      // hysteresis so hovering on a boundary doesn't flicker
-      if (current >= 0 && idx !== current && idx >= 0 && Math.abs(raw - (current + 0.5)) < 0.5 + 0.04) idx = current;
-
-      if (idx === current) return;
-      current = idx;
-      stateEls.forEach(function (el, i) {
-        el.classList.toggle('is-in', i <= Math.max(idx, 0));    // earlier slides stay underneath
-        el.classList.toggle('is-seen', i <= idx);               // photo settles once, the first time its slide arrives
-        el.classList.toggle('is-active', i === idx);            // the slide whose words are showing
-      });
-      dots.forEach(function (d, i) { d.classList.toggle('is-active', i === Math.max(idx, 0)); });
-    }
-    function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', function () { measure(); onScroll(); });
-    update();
-  });
 
   /* ── Email addresses in page text become mailto links (policies are Shopify-generated plain text) ── */
   function linkEmails(root) {
@@ -670,7 +295,400 @@ document.addEventListener('DOMContentLoaded', function () {
       node.parentNode.replaceChild(frag, node);
     });
   }
+
+  function init(root) {
+
+    /* ── Mobile drawer ── */
+    var drawer = root.querySelector('#MobileDrawer');
+    root.querySelector('#DrawerOpen')?.addEventListener('click', function () {
+      drawer?.classList.add('open');
+    });
+    root.querySelector('#DrawerClose')?.addEventListener('click', function () {
+      drawer?.classList.remove('open');
+    });
+    drawer?.querySelectorAll('a').forEach(function (a) {
+      a.addEventListener('click', function () { drawer.classList.remove('open'); });
+    });
+
+    /* ── Product gallery hover zoom: the image follows the cursor inside its frame ── */
+    var galleryFrame = root.querySelector('.gallery__main');
+    if (galleryFrame && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      galleryFrame.addEventListener('mousemove', function (e) {
+        var r = galleryFrame.getBoundingClientRect();
+        galleryFrame.style.setProperty('--zoom-x', ((e.clientX - r.left) / r.width * 100) + '%');
+        galleryFrame.style.setProperty('--zoom-y', ((e.clientY - r.top) / r.height * 100) + '%');
+      });
+      galleryFrame.addEventListener('mouseleave', function () {
+        galleryFrame.style.removeProperty('--zoom-x');
+        galleryFrame.style.removeProperty('--zoom-y');
+      });
+    }
+
+    /* ── Size guide modal ── */
+    var sizeGuide = root.querySelector('[data-size-guide]');
+    if (sizeGuide && typeof sizeGuide.showModal === 'function') {
+      root.querySelectorAll('[data-size-guide-open]').forEach(function (btn) {
+        btn.addEventListener('click', function () { sizeGuide.showModal(); });
+      });
+      sizeGuide.querySelector('[data-size-guide-close]')?.addEventListener('click', function () { sizeGuide.close(); });
+      sizeGuide.addEventListener('click', function (e) { if (e.target === sizeGuide) sizeGuide.close(); });
+    }
+
+    /* ── Product gallery thumbs ── */
+    root.querySelectorAll('.gallery__thumb').forEach(function (thumb) {
+      thumb.addEventListener('click', function () {
+        var src = thumb.dataset.src;
+        var main = root.querySelector('#GalleryMain');
+        if (main && src) main.src = src;
+        root.querySelectorAll('.gallery__thumb').forEach(function (t) { t.classList.remove('active'); });
+        thumb.classList.add('active');
+      });
+    });
+
+    /* ── Variant swatch → hidden select sync ── */
+    var select = root.querySelector('#VariantSelect');
+    if (select) {
+      root.querySelectorAll('.swatch').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          btn.closest('.swatches').querySelectorAll('.swatch').forEach(function (s) { s.classList.remove('active'); });
+          btn.classList.add('active');
+          syncVariant();
+        });
+      });
+
+      function syncVariant() {
+        var values = [];
+        root.querySelectorAll('.swatches').forEach(function (group) {
+          var active = group.querySelector('.swatch.active');
+          if (active) values.push(active.dataset.value);
+        });
+        var label = values.join(' / ');
+        var matched = Array.from(select.options).find(function (o) { return o.text.includes(label); });
+        if (matched) {
+          select.value = matched.value;
+          var avail = !matched.disabled;
+          var btn = root.querySelector('#AddToCart');
+          if (btn) {
+            btn.disabled = !avail;
+            btn.textContent = avail ? 'Add to Bag — ' + matched.dataset.price : 'Sold Out';
+          }
+          var saveBtn = root.querySelector('#SaveProduct');
+          if (saveBtn) saveBtn.dataset.price = matched.dataset.price;
+        }
+      }
+    }
+
+    updateSavedCount();
+
+    refreshSaveButtons();
+
+    /* ── Saved drawer: open and close ── */
+    root.querySelector('#SavedOpen')?.addEventListener('click', openSavedDrawer);
+    root.querySelector('#SavedOpenMobile')?.addEventListener('click', function () {
+      document.getElementById('MobileDrawer')?.classList.remove('open');
+      openSavedDrawer();
+    });
+    root.querySelector('#SavedDrawerClose')?.addEventListener('click', function () {
+      document.getElementById('SavedDrawer')?.classList.remove('open');
+    });
+
+    /* ── Shipping destination: remember the choice ── */
+    var shipSelect = root.querySelector('[data-ship-to-select]');
+
+    if (shipSelect) {
+      var storedShip = null;
+      try { storedShip = localStorage.getItem(SHIP_KEY); } catch (e) {}
+      if (storedShip) {
+        var match = Array.from(shipSelect.options).find(function (o) { return o.value === storedShip; });
+        if (match) shipSelect.value = storedShip;
+      }
+      var chosen = shipSelect.options[shipSelect.selectedIndex];
+      if (chosen) applyShipTo(chosen.dataset.name || chosen.text);
+      shipSelect.addEventListener('change', function () {
+        var opt = shipSelect.options[shipSelect.selectedIndex];
+        try { localStorage.setItem(SHIP_KEY, shipSelect.value); } catch (e) {}
+        applyShipTo(opt.dataset.name || opt.text);
+      });
+    }
+
+    /* ── Footer country selector: submit on change ── */
+    root.querySelectorAll('[data-localization-select]').forEach(function (sel) {
+      sel.addEventListener('change', function () {
+        var form = sel.closest('form');
+        if (form) form.submit();
+      });
+    });
+
+    /* ── Reviews: side panel ── */
+    var reviewPanel = root.querySelector('#ReviewPanel');
+    var reviewLastFocus = null;
+
+    function openReviewPanel() {
+      if (!reviewPanel) return;
+      reviewLastFocus = document.activeElement;
+      reviewPanel.classList.add('is-open');
+      reviewPanel.setAttribute('aria-hidden', 'false');
+      document.documentElement.classList.add('no-scroll');
+      setTimeout(function () {
+        var first = reviewPanel.querySelector('input:not([type=hidden]), select, textarea') ||
+                    reviewPanel.querySelector('[data-review-close]');
+        if (first) first.focus({ preventScroll: true });
+      }, 60);
+    }
+
+    function closeReviewPanel() {
+      if (!reviewPanel) return;
+      reviewPanel.classList.remove('is-open');
+      reviewPanel.setAttribute('aria-hidden', 'true');
+      document.documentElement.classList.remove('no-scroll');
+      if (reviewLastFocus && reviewLastFocus.focus) reviewLastFocus.focus({ preventScroll: true });
+    }
+
+    root.querySelectorAll('[data-review-open]').forEach(function (btn) {
+      btn.addEventListener('click', openReviewPanel);
+    });
+    root.querySelectorAll('[data-review-close]').forEach(function (el) {
+      el.addEventListener('click', closeReviewPanel);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && reviewPanel && reviewPanel.classList.contains('is-open')) closeReviewPanel();
+    });
+    if (reviewPanel && reviewPanel.dataset.openOnLoad === 'true') openReviewPanel();
+
+    /* ── Our mission: scroll rail controls ── */
+    root.querySelectorAll('[data-rail-wrap]').forEach(function (wrap) {
+      var rail = wrap.querySelector('[data-rail]');
+      var prev = wrap.querySelector('[data-rail-prev]');
+      var next = wrap.querySelector('[data-rail-next]');
+      var bar = wrap.querySelector('[data-rail-progress]');
+      if (!rail) return;
+
+      function step() {
+        var tile = rail.querySelector('li');
+        return tile ? tile.getBoundingClientRect().width + 16 : rail.clientWidth * 0.8;
+      }
+      function update() {
+        var max = rail.scrollWidth - rail.clientWidth;
+        var pos = max > 0 ? rail.scrollLeft / max : 1;
+        if (bar) bar.style.width = Math.max(rail.clientWidth / rail.scrollWidth, pos) * 100 + '%';
+        if (prev) prev.disabled = rail.scrollLeft <= 1;
+        if (next) next.disabled = rail.scrollLeft >= max - 1;
+      }
+      if (prev) prev.addEventListener('click', function () { rail.scrollBy({ left: -step(), behavior: 'smooth' }); });
+      if (next) next.addEventListener('click', function () { rail.scrollBy({ left: step(), behavior: 'smooth' }); });
+      rail.addEventListener('scroll', update, { passive: true });
+      window.addEventListener('resize', update);
+      update();
+    });
+
+    /* ── Quality showcase: hotspots ── */
+    root.querySelectorAll('[data-hotspots]').forEach(function (stage) {
+      var spots = stage.querySelectorAll('.hotspot');
+      function closeAll(except) {
+        spots.forEach(function (s) {
+          if (s === except) return;
+          s.classList.remove('is-open');
+          var d = s.querySelector('.hotspot__dot');
+          if (d) d.setAttribute('aria-expanded', 'false');
+        });
+      }
+      spots.forEach(function (spot) {
+        var dot = spot.querySelector('.hotspot__dot');
+        if (!dot) return;
+        dot.addEventListener('click', function (e) {
+          e.stopPropagation();
+          var open = !spot.classList.contains('is-open');
+          closeAll(spot);
+          spot.classList.toggle('is-open', open);
+          dot.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+      });
+      document.addEventListener('click', function (e) { if (!stage.contains(e.target)) closeAll(); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAll(); });
+    });
+
+    /* ── Announcement marquee: constant speed in px/s whatever the screen or message length ── */
+    root.querySelectorAll('[data-marquee-speed]').forEach(function (bar) {
+      var speed = parseFloat(bar.getAttribute('data-marquee-speed')) || 22;
+      var track = bar.querySelector('.announcement-bar__track');
+      var group = bar.querySelector('.announcement-bar__group');
+      if (!track || !group) return;
+      function setSpeed() {
+        var w = group.getBoundingClientRect().width;
+        if (w) track.style.animationDuration = (w / speed) + 's';
+      }
+      setSpeed();
+      window.addEventListener('resize', setSpeed);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(setSpeed);
+    });
+
+    /* ── Hero background video: play/pause, and no autoplay for reduced motion ── */
+    root.querySelectorAll('[data-hero-video]').forEach(function (video) {
+      var btn = video.parentElement.querySelector('[data-hero-video-toggle]');
+      function sync() {
+        if (!btn) return;
+        var paused = video.paused;
+        btn.setAttribute('aria-pressed', paused ? 'true' : 'false');
+        btn.setAttribute('aria-label', paused ? 'Play background video' : 'Pause background video');
+      }
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        video.removeAttribute('autoplay');
+        video.pause();
+      }
+      video.addEventListener('play', sync);
+      video.addEventListener('pause', sync);
+      if (btn) btn.addEventListener('click', function () {
+        if (video.paused) { var p = video.play(); if (p && p.catch) p.catch(function () {}); } else { video.pause(); }
+      });
+      sync();
+    });
+
+    /* ── Hero: background eases into a blur as the page scrolls ── */
+    var heroReduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    root.querySelectorAll('.hero').forEach(function (hero) {
+      var bg = hero.querySelector('.hero__bg');
+      if (!bg || heroReduce) return;
+      var MAX_BLUR = 20;      // px at full scroll
+      var MAX_SCALE = 0.1;    // grows a little so blurred edges never show
+      var current = 0, target = 0, raf = 0;
+
+      function paint() {
+        bg.style.setProperty('--hero-blur', (current * MAX_BLUR).toFixed(2) + 'px');
+        bg.style.setProperty('--hero-scale', (1 + current * MAX_SCALE).toFixed(4));
+      }
+      function tick() {
+        current += (target - current) * 0.1;    // easing factor: higher = quicker catch-up
+        if (Math.abs(target - current) < 0.001) current = target;
+        paint();
+        raf = current === target ? 0 : requestAnimationFrame(tick);
+      }
+      function onScroll() {
+        var range = hero.offsetHeight * 0.7;
+        target = Math.min(Math.max(window.scrollY / range, 0), 1);
+        if (!raf) raf = requestAnimationFrame(tick);
+      }
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll);
+      onScroll();
+    });
+
+    /* ── Mission story: pinned stage; backgrounds and words are scrubbed directly by scroll position ── */
+    root.querySelectorAll('[data-story]').forEach(function (sec) {
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var stateEls = sec.querySelectorAll('[data-story-state]');
+      var dots = sec.querySelectorAll('[data-story-dot]');
+      if (reduce || stateEls.length < 2) return;
+
+      function clamp(v) { return Math.min(Math.max(v, 0), 1); }
+
+      // Split each headline into word spans (kept in line order) so words can reveal one by one
+      function splitWords(el) {
+        var words = [], line = 0, frag = document.createDocumentFragment();
+        Array.prototype.slice.call(el.childNodes).forEach(function (node) {
+          if (node.nodeType === 3) {
+            node.textContent.split(/(\s+)/).forEach(function (part) {
+              if (!part) return;
+              if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(' ')); return; }
+              var w = document.createElement('span');
+              w.className = 'mstory__w';
+              w.textContent = part;
+              frag.appendChild(w);
+              words.push({ el: w, line: line });
+            });
+          } else if (node.nodeName === 'BR') {
+            frag.appendChild(node.cloneNode());
+            line++;
+          }
+        });
+        el.textContent = '';
+        el.appendChild(frag);
+        return words;
+      }
+
+      var mobileMQ = window.matchMedia('(max-width: 749px)');
+      var probe = sec.querySelector('[data-story-probe]');
+      var STAGGER = 35, BASE = 150;   // ms between words / before the first word, so the background leads
+      var states = Array.prototype.map.call(stateEls, function (el) {
+        var text = el.querySelector('.mstory__text');
+        var words = text ? splitWords(text) : [];
+        var last = 0;                        // a short beat between lines of one headline
+        words.forEach(function (w, k) { w.pos = k + w.line * 2; last = Math.max(last, w.pos); });
+        // supporting text and the button follow the headline in the same sequence
+        ['.mstory__body', '.mstory__cta'].forEach(function (sel) {
+          var extra = el.querySelector(sel);
+          if (extra) { last += 3; words.push({ el: extra, pos: last }); }
+        });
+        var label = el.querySelector('.mstory__label');
+        if (label) { label.classList.add('mstory__r'); label.style.setProperty('--d', BASE + 'ms'); }
+        words.forEach(function (w) { w.el.classList.add('mstory__r'); });
+        return { el: el, words: words, label: label };
+      });
+
+      // every item gets a fixed delay, so a slide always plays out in full whatever the scroll speed; phones get a tighter rhythm
+      function setTimings() {
+        STAGGER = mobileMQ.matches ? 20 : 35;
+        BASE = mobileMQ.matches ? 60 : 150;
+        states.forEach(function (s) {
+          if (s.label) s.label.style.setProperty('--d', BASE + 'ms');
+          s.words.forEach(function (w) { w.el.style.setProperty('--d', (BASE + w.pos * STAGGER) + 'ms'); });
+        });
+      }
+      setTimings();
+      if (mobileMQ.addEventListener) mobileMQ.addEventListener('change', setTimings);
+
+      // The largest the viewport gets (address bar hidden). Measured on resize only, so scroll maths stays steady while a phone's toolbar moves.
+      var vh = window.innerHeight;
+      function measure() { vh = (probe && probe.offsetHeight) || window.innerHeight; }
+      measure();
+
+      sec.setAttribute('data-ready', '');
+      var current = -2, ticking = false;
+
+      function update() {
+        ticking = false;
+        var r = sec.getBoundingClientRect();
+        var n = states.length, m = mobileMQ.matches;
+        var step = parseFloat(sec.getAttribute(m ? 'data-step-m' : 'data-step')) || 0;
+        var travelVh = m ? n * step : Math.max(n * step - 100, 40);    // must match --travel in the stylesheet
+        var travel = travelVh / 100 * vh;
+        var p = travel > 0 ? clamp(-r.top / travel) : 0;
+        var x = p * n;                       // 0 .. n, one unit per slide
+        var raw = x + 0.12;                  // a slide takes over slightly before its boundary
+        var idx = Math.min(n - 1, Math.floor(raw));
+
+        // the first slide's words start once the section scrolls into view
+        if (r.top > vh * 0.35) idx = -1;
+
+        // hysteresis so hovering on a boundary doesn't flicker
+        if (current >= 0 && idx !== current && idx >= 0 && Math.abs(raw - (current + 0.5)) < 0.5 + 0.04) idx = current;
+
+        if (idx === current) return;
+        current = idx;
+        stateEls.forEach(function (el, i) {
+          el.classList.toggle('is-in', i <= Math.max(idx, 0));    // earlier slides stay underneath
+          el.classList.toggle('is-seen', i <= idx);               // photo settles once, the first time its slide arrives
+          el.classList.toggle('is-active', i === idx);            // the slide whose words are showing
+        });
+        dots.forEach(function (d, i) { d.classList.toggle('is-active', i === Math.max(idx, 0)); });
+      }
+      function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', function () { measure(); onScroll(); });
+      // Theme editor: selecting a slide scrolls the story to it, so you can see what you're editing
+      sec.addEventListener('shopify:block:select', function (e) {
+        var i = Array.prototype.indexOf.call(stateEls, e.target);
+        if (i < 0) return;
+        var n = states.length, m = mobileMQ.matches;
+        var step = parseFloat(sec.getAttribute(m ? 'data-step-m' : 'data-step')) || 0;
+        var travel = (m ? n * step : Math.max(n * step - 100, 40)) / 100 * vh;
+        window.scrollTo(0, sec.getBoundingClientRect().top + window.scrollY + (i + 0.4) / n * travel);
+      });
+      update();
+    });
+  }
+
+  init(document);
   var mainEl = document.getElementById('MainContent');
   if (mainEl) linkEmails(mainEl);
-  document.addEventListener('shopify:section:load', function (e) { linkEmails(e.target); });
+  document.addEventListener('shopify:section:load', function (e) { init(e.target); linkEmails(e.target); });
 });
