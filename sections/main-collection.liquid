@@ -79,6 +79,8 @@
           <a href="{{ collection.url }}/{{ womens_tag }}"{% if is_womens %} aria-current="true" class="is-active"{% endif %}>Women’s</a>
         </nav>
       {%- endif -%}
+      <div class="collection__bar-end">
+      <p class="collection__count">{{ collection.products_count }} product{% if collection.products_count != 1 %}s{% endif %}</p>
       {%- if has_sort -%}
         <form class="collection__sort" method="get" action="{{ view_url }}">
           <label for="CollectionSort" class="visually-hidden">Sort by</label>
@@ -90,6 +92,7 @@
           <noscript><button type="submit" class="btn btn--ghost">Sort</button></noscript>
         </form>
       {%- endif -%}
+      </div>
     </div>
 
     {%- comment -%} Phones: filter and sort behind one button, product count in the middle, view switch on the right. {%- endcomment -%}
