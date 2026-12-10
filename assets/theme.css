@@ -20,7 +20,7 @@
   --fs-24: 1.5rem;   --lh-24: var(--sp-4);
   --fs-32: 2rem;     --lh-32: var(--sp-5);
   /* Heading scale: one size per level, used by every page. Fluid headings keep min and max on the grid. */
-  --h1-size: clamp(2.5rem, 5vw, 4rem);     /* page titles and homepage panel titles */
+  --h1-size: clamp(2.5rem, 5vw, 3.5rem);     /* page titles and homepage panel titles */
   --h2-size: clamp(2rem, 3.5vw, 3rem);     /* section headings */
   --h3-size: clamp(1.25rem, 2vw, 1.5rem);  /* sub-headings */
   --h4-size: var(--fs-20);                 /* card and panel titles */
@@ -50,6 +50,7 @@ body {
 img { display: block; max-width: 100%; }
 a   { color: inherit; text-decoration: none; }
 button { font-family: inherit; line-height: inherit; cursor: pointer; }
+input, select, textarea { font-family: inherit; }   /* form fields don't inherit the page font by themselves */
 /* Browser defaults derive from font size (e.g. 14.4px); pin them to the grid. */
 p { margin-block: var(--sp-2); }
 input[type="radio"], input[type="checkbox"] { margin: 0; }
@@ -72,22 +73,12 @@ main .shopify-section + .shopify-section > .section-pad:first-child { padding-to
   .section-pad--sm { padding-block: var(--sp-5); }
 }
 
-/* Free, open-licence wide serif (Playfair, extended width) used for the mission story display type */
-@font-face {
-  font-family: "Playfair Wide";
-  src: url("playfair-wide-latin.woff2") format('woff2');
-  font-weight: 600 900;
-  font-style: normal;
-  font-display: swap;
-}
-
 /* ── Type ── */
 h1,h2,h3,h4,h5 {
   font-family: var(--font-heading);
   font-weight: 700;
-  text-transform: uppercase;
   letter-spacing: -0.02em;
-  line-height: 1.0;
+  line-height: 1.1;
   margin: 0;
 }
 h1, .h1 { font-size: var(--h1-size); }
@@ -674,7 +665,7 @@ body:has(.hero--header-light) .site-header--transparent .site-header__logo img {
 .split__panel:hover .split__img { transform: scale(1.04); }
 .split__panel::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0) 45%); }
 .split__label { position: absolute; z-index: 1; left: var(--sp-5); right: var(--sp-5); bottom: var(--sp-5); display: flex; align-items: flex-end; justify-content: space-between; gap: var(--sp-2); }
-.split__title { font-family: var(--font-heading); font-weight: 700; text-transform: uppercase; letter-spacing: -0.03em; line-height: 1; font-size: var(--h1-size); }
+.split__title { font-family: var(--font-heading); font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; font-size: var(--h1-size); }
 .split__arrow { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: var(--sp-7); height: var(--sp-7); border-radius: 999px; background: #fff; color: #141414; transition: transform 0.3s ease; }
 .split__panel:hover .split__arrow { transform: translateX(var(--sp-1)); }
 @media (max-width: 749px) {
@@ -762,10 +753,8 @@ body:has(.hero--header-light) .site-header--transparent .site-header__logo img {
   transition: opacity 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms), transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms);
 }
 .mstory__label { color: inherit; opacity: 0.7; margin-bottom: var(--sp-3); }
-.mstory__text { margin: 0; font-family: var(--font-heading); font-weight: 700; text-transform: uppercase; letter-spacing: -0.035em; line-height: 0.92; font-size: clamp(2.5rem, 8vw, 7.5rem); max-width: min(22ch, calc(100% - var(--sp-8))); }
+.mstory__text { margin: 0; font-family: var(--font-heading); font-weight: 700; letter-spacing: -0.035em; line-height: 1.05; font-size: clamp(2.5rem, 8vw, 7.5rem); max-width: min(22ch, calc(100% - var(--sp-8))); }
 .mstory__body { margin: var(--sp-3) 0 0; max-width: 44ch; font-size: var(--fs-20); line-height: var(--sp-4); opacity: 0.85; }
-.mstory--display .mstory__text { font-family: "Playfair Wide", Georgia, "Times New Roman", serif; font-weight: 700; text-transform: none; letter-spacing: -0.025em; line-height: 1.02; font-size: clamp(2.5rem, 7vw, 7rem); }
-.mstory--display .mstory__label { font-family: var(--font-body); }
 .mstory__cta { margin-top: var(--sp-5); background: var(--state-fg, #fff); border-color: var(--state-fg, #fff); color: var(--state-bg, #141414); }
 .mstory__dots { position: absolute; z-index: 60; right: var(--sp-5); top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; color: #fff; mix-blend-mode: difference; }
 .mstory__dots li { width: var(--sp-1); height: var(--sp-1); border-radius: 999px; background: currentColor; opacity: 0.4; transition: opacity 0.4s ease, transform 0.4s ease; }
@@ -823,7 +812,7 @@ body:has(.hero--header-light) .site-header--transparent .site-header__logo img {
   margin-bottom: var(--sp-8);
 }
 .mission__eyebrow { grid-column: 1 / -1; margin-bottom: calc(-1 * var(--sp-1)); }
-.mission__heading { grid-column: 1 / -1; font-size: clamp(3rem, 12vw, 10rem); line-height: 0.88; letter-spacing: -0.04em; }
+.mission__heading { grid-column: 1 / -1; font-size: clamp(3rem, 12vw, 10rem); line-height: 1; letter-spacing: -0.04em; }
 .mission__tagline { grid-column: 1 / 8; margin: 0; font-size: var(--h2-size); line-height: 1.15; font-weight: 600; }
 .mission__aside { grid-column: 9 / 13; }
 .mission__aside p { margin: 0 0 var(--sp-3); color: var(--muted); line-height: var(--sp-3); }
@@ -943,7 +932,7 @@ body:has(.hero--header-light) .site-header--transparent .site-header__logo img {
 
 .quality__proof { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: var(--sp-4); margin: var(--sp-5) 0 0; padding: var(--sp-5) 0 0; list-style: none; border-top: 1px solid var(--border); }
 .quality__proof li { display: flex; flex-direction: column; gap: var(--sp-1); }
-.quality__proof-n { font-family: var(--font-heading); font-weight: 700; font-size: clamp(2rem, 4vw, 3.5rem); line-height: 1; letter-spacing: -0.03em; text-transform: uppercase; }
+.quality__proof-n { font-family: var(--font-heading); font-weight: 700; font-size: clamp(2rem, 4vw, 3.5rem); line-height: 1.1; letter-spacing: -0.03em; }
 .quality__proof-l { font-size: var(--fs-12); line-height: var(--lh-12); letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
 
 @media (max-width: 899px) {
@@ -1533,6 +1522,7 @@ html.no-scroll { overflow: hidden; }
 .footer-localization { flex: 1 1 224px; }
 .footer-col h4 {
   font-size: var(--fs-12); line-height: var(--lh-12);
+  text-transform: uppercase;
   letter-spacing: 0.16em;
   color: var(--muted);
   margin-bottom: var(--sp-2);

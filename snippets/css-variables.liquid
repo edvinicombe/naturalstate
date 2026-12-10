@@ -2,12 +2,20 @@
   Theme settings as CSS variables, written into the page so the theme editor updates them straight away.
   The stylesheet itself (assets/theme.css) is plain CSS.
 {%- endcomment -%}
-{%- if settings.font_heading.family != blank -%}
-  <style>{{ settings.font_heading | font_face }}</style>
-{%- endif -%}
-{%- if settings.font_body.family != blank -%}
-  <style>{{ settings.font_body | font_face }}</style>
-{%- endif -%}
+{%- comment -%} The picker loads one weight, so ask for the other weights the stylesheet uses. {%- endcomment -%}
+<style>
+  {%- if settings.font_body.family != blank -%}
+    {{ settings.font_body | font_face: font_display: 'swap' }}
+    {%- assign body_weights = '500,600,700,800' | split: ',' -%}
+    {%- for weight in body_weights -%}
+      {{ settings.font_body | font_modify: 'weight', weight | font_face: font_display: 'swap' }}
+    {%- endfor -%}
+  {%- endif -%}
+  {%- if settings.font_heading.family != blank -%}
+    {{ settings.font_heading | font_face: font_display: 'swap' }}
+    {{ settings.font_heading | font_modify: 'weight', '700' | font_face: font_display: 'swap' }}
+  {%- endif -%}
+</style>
 {% style %}
   :root {
     --bg:          {{ settings.color_background }};
@@ -20,7 +28,7 @@
     --max-w:       {{ settings.page_width }}px;
     --logo-h:      {{ settings.logo_height }}rem;
     --footer-logo-w: {{ settings.footer_logo_width }}rem;
-    --font-body:    {% if settings.font_body.family != blank %}{{ settings.font_body.family }},{% endif %} -apple-system, "Helvetica Neue", Arial, sans-serif;
-    --font-heading: {% if settings.font_heading.family != blank %}{{ settings.font_heading.family }},{% endif %} -apple-system, "Helvetica Neue", Arial, sans-serif;
+    --font-body:    {% if settings.font_body.family != blank %}{{ settings.font_body.family }},{% endif %} "Inter", system-ui, sans-serif;
+    --font-heading: {% if settings.font_heading.family != blank %}{{ settings.font_heading.family }},{% endif %} "Inter", system-ui, sans-serif;
   }
 {% endstyle %}

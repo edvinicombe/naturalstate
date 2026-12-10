@@ -18,8 +18,8 @@
     "color_text_muted": "#6e6e6e",
     "color_accent": "#141414",
     "color_accent_text": "#ffffff",
-    "font_heading": "assistant_n6",
-    "font_body": "assistant_n4",
+    "font_heading": "inter_n7",
+    "font_body": "inter_n4",
     "page_width": 1480
   }
 }
