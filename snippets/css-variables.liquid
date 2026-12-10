@@ -28,7 +28,7 @@
     --max-w:       {{ settings.page_width }}px;
     --logo-h:      {{ settings.logo_height }}rem;
     --footer-logo-w: {{ settings.footer_logo_width }}rem;
-    --font-body:    {% if settings.font_body.family != blank %}{{ settings.font_body.family }},{% endif %} -apple-system, "Helvetica Neue", Arial, sans-serif;
-    --font-heading: {% if settings.font_heading.family != blank %}{{ settings.font_heading.family }},{% endif %} -apple-system, "Helvetica Neue", Arial, sans-serif;
+    --font-body:    {% if settings.font_body.family != blank %}{{ settings.font_body.family }},{% endif %} "Inter", system-ui, sans-serif;
+    --font-heading: {% if settings.font_heading.family != blank %}{{ settings.font_heading.family }},{% endif %} "Inter", system-ui, sans-serif;
   }
 {% endstyle %}
