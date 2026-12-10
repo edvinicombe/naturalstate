@@ -1,0 +1,26 @@
+{%- comment -%}
+  Theme settings as CSS variables, written into the page so the theme editor updates them straight away.
+  The stylesheet itself (assets/theme.css) is plain CSS.
+{%- endcomment -%}
+{%- if settings.font_heading.family != blank -%}
+  <style>{{ settings.font_heading | font_face }}</style>
+{%- endif -%}
+{%- if settings.font_body.family != blank -%}
+  <style>{{ settings.font_body | font_face }}</style>
+{%- endif -%}
+{% style %}
+  :root {
+    --bg:          {{ settings.color_background }};
+    --surface:     {{ settings.color_surface }};
+    --border:      {{ settings.color_border }};
+    --text:        {{ settings.color_text }};
+    --muted:       {{ settings.color_text_muted }};
+    --accent:      {{ settings.color_accent }};
+    --accent-text: {{ settings.color_accent_text }};
+    --max-w:       {{ settings.page_width }}px;
+    --logo-h:      {{ settings.logo_height }}rem;
+    --footer-logo-w: {{ settings.footer_logo_width }}rem;
+    --font-body:    {% if settings.font_body.family != blank %}{{ settings.font_body.family }},{% endif %} -apple-system, "Helvetica Neue", Arial, sans-serif;
+    --font-heading: {% if settings.font_heading.family != blank %}{{ settings.font_heading.family }},{% endif %} -apple-system, "Helvetica Neue", Arial, sans-serif;
+  }
+{% endstyle %}
