@@ -50,9 +50,6 @@
               <img src="{{ 'motto-feel-the-run.svg' | asset_url }}" alt="Feel The Run" width="966" height="960" loading="lazy">
             {%- endif -%}
           {%- endif -%}
-          {%- if section.settings.tagline != blank -%}
-            <p>{{ section.settings.tagline }}</p>
-          {%- endif -%}
           <div class="footer-social">
             {%- assign instagram_url = section.settings.social_instagram | default: 'https://www.instagram.com/' -%}
             {%- assign strava_url = section.settings.social_strava | default: 'https://www.strava.com/' -%}
@@ -187,7 +184,6 @@
     { "type": "header", "content": "Brand" },
     { "type": "image_picker", "id": "logo", "label": "Logo", "info": "Optional. Leave empty to use the Feel The Run logo. Size is set in Theme settings > Logo." },
     { "type": "checkbox", "id": "logo_white", "label": "Show the logo in white", "info": "Shows the logo in solid white so it reads on a dark footer. Untick for the original dark logo on a light footer.", "default": true },
-    { "type": "textarea", "id": "tagline", "label": "Description", "default": "Gear built for runners who chase open roads and quiet trails." },
 
     { "type": "header", "content": "Shipping to" },
     { "type": "checkbox", "id": "show_localization", "label": "Show \"Shipping to\" column", "info": "If more than one country is enabled in Settings > Markets, Shopify's own country selector is used (it changes currency too). Otherwise the list below is used.", "default": true },
