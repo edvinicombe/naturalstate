@@ -1,6 +1,6 @@
 {%- assign demo_images = 'demo-mission-1.jpg,demo-mission-2.jpg,demo-panel-running.jpg,demo-mission-3.jpg' | split: ',' -%}
 {%- assign state_count = section.blocks.size -%}
-<section class="mstory{% if section.settings.font_style == 'display' %} mstory--display{% endif %}" id="our-mission" data-story data-step="{{ section.settings.scroll_length }}" data-hold="{{ section.settings.hold }}" data-step-m="{{ section.settings.scroll_length_mobile | default: 50 }}" data-hold-m="{{ section.settings.hold_mobile | default: 20 }}" style="--n: {{ state_count }}; --step: {{ section.settings.scroll_length }}; --hold: {{ section.settings.hold }}; --step-m: {{ section.settings.scroll_length_mobile | default: 50 }}; --hold-m: {{ section.settings.hold_mobile | default: 20 }};">
+<section class="mstory" id="our-mission" data-story data-step="{{ section.settings.scroll_length }}" data-hold="{{ section.settings.hold }}" data-step-m="{{ section.settings.scroll_length_mobile | default: 50 }}" data-hold-m="{{ section.settings.hold_mobile | default: 20 }}" style="--n: {{ state_count }}; --step: {{ section.settings.scroll_length }}; --hold: {{ section.settings.hold }}; --step-m: {{ section.settings.scroll_length_mobile | default: 50 }}; --hold-m: {{ section.settings.hold_mobile | default: 20 }};">
   <h2 class="visually-hidden">{{ section.settings.heading }}</h2>
   <span class="mstory__probe" data-story-probe aria-hidden="true"></span>
   <div class="mstory__stage">
@@ -45,10 +45,6 @@
   "name": "Mission scroll story",
   "settings": [
     { "type": "text", "id": "heading", "label": "Heading (for screen readers)", "default": "Our mission" },
-    { "type": "select", "id": "font_style", "label": "Type style", "default": "display", "options": [
-      { "value": "display", "label": "Wide serif display" },
-      { "value": "theme",   "label": "Theme heading font" }
-    ] },
     { "type": "range", "id": "scroll_length", "label": "Scroll distance per slide (desktop)", "info": "How far the visitor scrolls before the next slide appears. Higher is slower.", "min": 60, "max": 200, "step": 20, "unit": "vh", "default": 140 },
     { "type": "range", "id": "hold", "label": "Hold on the last slide (desktop)", "info": "Extra scrolling spent on the final slide before the page carries on to the footer.", "min": 0, "max": 200, "step": 20, "unit": "vh", "default": 100 },
     { "type": "header", "content": "Phones" },

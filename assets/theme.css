@@ -50,6 +50,7 @@ body {
 img { display: block; max-width: 100%; }
 a   { color: inherit; text-decoration: none; }
 button { font-family: inherit; line-height: inherit; cursor: pointer; }
+input, select, textarea { font-family: inherit; }   /* form fields don't inherit the page font by themselves */
 /* Browser defaults derive from font size (e.g. 14.4px); pin them to the grid. */
 p { margin-block: var(--sp-2); }
 input[type="radio"], input[type="checkbox"] { margin: 0; }
@@ -70,15 +71,6 @@ main .shopify-section + .shopify-section > .section-pad:first-child { padding-to
 @media (max-width: 749px) {
   :root { --section-gap: var(--sp-8); }
   .section-pad--sm { padding-block: var(--sp-5); }
-}
-
-/* Free, open-licence wide serif (Playfair, extended width) used for the mission story display type */
-@font-face {
-  font-family: "Playfair Wide";
-  src: url("playfair-wide-latin.woff2") format('woff2');
-  font-weight: 600 900;
-  font-style: normal;
-  font-display: swap;
 }
 
 /* ── Type ── */
@@ -763,8 +755,6 @@ body:has(.hero--header-light) .site-header--transparent .site-header__logo img {
 .mstory__label { color: inherit; opacity: 0.7; margin-bottom: var(--sp-3); }
 .mstory__text { margin: 0; font-family: var(--font-heading); font-weight: 700; letter-spacing: -0.035em; line-height: 1.05; font-size: clamp(2.5rem, 8vw, 7.5rem); max-width: min(22ch, calc(100% - var(--sp-8))); }
 .mstory__body { margin: var(--sp-3) 0 0; max-width: 44ch; font-size: var(--fs-20); line-height: var(--sp-4); opacity: 0.85; }
-.mstory--display .mstory__text { font-family: "Playfair Wide", Georgia, "Times New Roman", serif; font-weight: 700; letter-spacing: -0.025em; line-height: 1.05; font-size: clamp(2.5rem, 7vw, 7rem); }
-.mstory--display .mstory__label { font-family: var(--font-body); }
 .mstory__cta { margin-top: var(--sp-5); background: var(--state-fg, #fff); border-color: var(--state-fg, #fff); color: var(--state-bg, #141414); }
 .mstory__dots { position: absolute; z-index: 60; right: var(--sp-5); top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; color: #fff; mix-blend-mode: difference; }
 .mstory__dots li { width: var(--sp-1); height: var(--sp-1); border-radius: 999px; background: currentColor; opacity: 0.4; transition: opacity 0.4s ease, transform 0.4s ease; }

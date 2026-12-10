@@ -129,7 +129,6 @@
       ],
       "settings": {
         "heading": "Our mission",
-        "font_style": "display",
         "scroll_length": 140,
         "hold": 100,
         "scroll_length_mobile": 50,
