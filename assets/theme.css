@@ -2,15 +2,10 @@
    NATURAL STATE RUNNING GEAR — v2.0
    ================================================ */
 
+/* Plain CSS on purpose (no Liquid): values that come from theme settings are set in snippets/css-variables.liquid.
+   A .css.liquid file is compiled and cached by Shopify, and the theme editor was served an old copy. */
+
 :root {
-  --bg:          {{ settings.color_background }};
-  --surface:     {{ settings.color_surface }};
-  --border:      {{ settings.color_border }};
-  --text:        {{ settings.color_text }};
-  --muted:       {{ settings.color_text_muted }};
-  --accent:      {{ settings.color_accent }};
-  --accent-text: {{ settings.color_accent_text }};
-  --max-w:       {{ settings.page_width }}px;
   /* 8px spacing grid: --sp-N = N x 8px */
   --sp-1:  0.5rem;  --sp-2:  1rem;    --sp-3:  1.5rem;  --sp-4:  2rem;
   --sp-5:  2.5rem;  --sp-6:  3rem;    --sp-7:  3.5rem;  --sp-8:  4rem;
@@ -35,9 +30,7 @@
   --gap:         var(--sp-3);
   --announce-h:  0px;            /* height of the announcement bar, when shown */
   --section-gap: var(--sp-10);   /* space between sections: 80px, 64px on phones */
-  --header-h:    calc({{ settings.logo_height }}rem + var(--sp-6));
-  --font-body:    {% if settings.font_body.family != blank %}{{ settings.font_body.family }},{% endif %} -apple-system, "Helvetica Neue", Arial, sans-serif;
-  --font-heading: {% if settings.font_heading.family != blank %}{{ settings.font_heading.family }},{% endif %} -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --header-h:    calc(var(--logo-h, 2.5rem) + var(--sp-6));
 }
 
 body:has(.announcement-bar) { --announce-h: var(--sp-5); }
@@ -82,7 +75,7 @@ main .shopify-section + .shopify-section > .section-pad:first-child { padding-to
 /* Free, open-licence wide serif (Playfair, extended width) used for the mission story display type */
 @font-face {
   font-family: "Playfair Wide";
-  src: url({{ 'playfair-wide-latin.woff2' | asset_url }}) format('woff2');
+  src: url("playfair-wide-latin.woff2") format('woff2');
   font-weight: 600 900;
   font-style: normal;
   font-display: swap;
@@ -207,7 +200,7 @@ h3, .h3 { font-size: var(--h3-size); }
   width: fit-content;
   line-height: 0;
 }
-.site-header__logo img { height: {{ settings.logo_height }}rem; width: auto; }
+.site-header__logo img { height: var(--logo-h, 2.5rem); width: auto; }
 
 .site-nav {
   display: flex;
@@ -1531,7 +1524,7 @@ html.no-scroll { overflow: hidden; }
 .footer-col ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-1); }
 .footer-col a { font-size: var(--fs-16); line-height: var(--sp-3); color: var(--text); opacity: 0.8; overflow-wrap: anywhere; }
 .footer-col a:hover { opacity: 1; }
-.footer-brand img { width: 100%; height: auto; max-width: {{ settings.footer_logo_width }}rem; margin-bottom: var(--sp-2); }
+.footer-brand img { width: 100%; height: auto; max-width: var(--footer-logo-w, 9rem); margin-bottom: var(--sp-2); }
 .footer-brand img.footer-logo--white { filter: brightness(0) invert(1); }
 
 .footer-localization__field { position: relative; max-width: 280px; }

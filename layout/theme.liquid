@@ -14,14 +14,8 @@
   {{ content_for_header }}
 
   <link rel="preconnect" href="https://fonts.shopifycdn.com" crossorigin>
-  {{ 'base.css' | asset_url | stylesheet_tag }}
-
-  {%- if settings.font_heading.family != blank -%}
-    {{ settings.font_heading | font_face }}
-  {%- endif -%}
-  {%- if settings.font_body.family != blank -%}
-    {{ settings.font_body | font_face }}
-  {%- endif -%}
+  {{ 'theme.css' | asset_url | stylesheet_tag }}
+  {%- render 'css-variables' -%}
 </head>
 <body>
   {% sections 'header-group' %}
