@@ -20,7 +20,7 @@
   --fs-24: 1.5rem;   --lh-24: var(--sp-4);
   --fs-32: 2rem;     --lh-32: var(--sp-5);
   /* Heading scale: one size per level, used by every page. Fluid headings keep min and max on the grid. */
-  --h1-size: clamp(2.5rem, 5vw, 4rem);     /* page titles and homepage panel titles */
+  --h1-size: clamp(2.5rem, 5vw, 3.5rem);     /* page titles and homepage panel titles */
   --h2-size: clamp(2rem, 3.5vw, 3rem);     /* section headings */
   --h3-size: clamp(1.25rem, 2vw, 1.5rem);  /* sub-headings */
   --h4-size: var(--fs-20);                 /* card and panel titles */
