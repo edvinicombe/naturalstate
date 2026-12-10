@@ -1,4 +1,40 @@
 {%- paginate collection.products by section.settings.per_page -%}
+  {%- liquid
+    assign mens_tag = section.settings.mens_tag | default: 'mens' | handleize
+    assign womens_tag = section.settings.womens_tag | default: 'womens' | handleize
+    assign is_mens = false
+    assign is_womens = false
+    assign tag_path = ''
+    comment
+      current_tags keep the tag's original casing, so compare handles.
+    endcomment
+    for t in current_tags
+      assign t_handle = t | handleize
+      if t_handle == mens_tag
+        assign is_mens = true
+      endif
+      if t_handle == womens_tag
+        assign is_womens = true
+      endif
+      assign tag_path = tag_path | append: t_handle
+      unless forloop.last
+        assign tag_path = tag_path | append: '+'
+      endunless
+    endfor
+    assign view_url = collection.url
+    if tag_path != blank
+      assign view_url = view_url | append: '/' | append: tag_path
+    endif
+    assign has_sort = false
+    if section.settings.show_sort and collection.sort_options.size > 1
+      assign has_sort = true
+    endif
+    assign current_sort = collection.sort_by | default: collection.default_sort_by
+    assign sort_query = ''
+    if collection.sort_by != blank
+      assign sort_query = '?sort_by=' | append: collection.sort_by
+    endif
+  -%}
   <div class="page-width collection">
     <header class="collection__head">
       <div>
@@ -37,26 +73,14 @@
 
     <div class="collection__bar">
       {%- if section.settings.show_gender_filter -%}
-        {%- assign mens_tag = section.settings.mens_tag | default: 'mens' | handleize -%}
-        {%- assign womens_tag = section.settings.womens_tag | default: 'womens' | handleize -%}
-        {%- assign is_mens = false -%}
-        {%- assign is_womens = false -%}
-        {%- comment -%} current_tags keep the tag's original casing, so compare handles. {%- endcomment -%}
-        {%- for t in current_tags -%}
-          {%- assign t_handle = t | handleize -%}
-          {%- if t_handle == mens_tag -%}{%- assign is_mens = true -%}{%- endif -%}
-          {%- if t_handle == womens_tag -%}{%- assign is_womens = true -%}{%- endif -%}
-        {%- endfor -%}
         <nav class="collection__chips" aria-label="Filter by">
           <a href="{{ collection.url }}"{% unless is_mens or is_womens %} aria-current="true" class="is-active"{% endunless %}>All</a>
           <a href="{{ collection.url }}/{{ mens_tag }}"{% if is_mens %} aria-current="true" class="is-active"{% endif %}>Men’s</a>
           <a href="{{ collection.url }}/{{ womens_tag }}"{% if is_womens %} aria-current="true" class="is-active"{% endif %}>Women’s</a>
         </nav>
       {%- endif -%}
-      {%- if section.settings.show_sort and collection.sort_options.size > 1 -%}
-        {%- assign tag_path = '' -%}
-        {%- for t in current_tags -%}{%- assign t_h = t | handleize -%}{%- assign tag_path = tag_path | append: t_h -%}{%- unless forloop.last -%}{%- assign tag_path = tag_path | append: '+' -%}{%- endunless -%}{%- endfor -%}
-        <form class="collection__sort" method="get" action="{{ collection.url }}{% if tag_path != blank %}/{{ tag_path }}{% endif %}">
+      {%- if has_sort -%}
+        <form class="collection__sort" method="get" action="{{ view_url }}">
           <label for="CollectionSort" class="visually-hidden">Sort by</label>
           <select id="CollectionSort" name="sort_by" onchange="this.form.submit()">
             {%- for option in collection.sort_options -%}
@@ -68,12 +92,56 @@
       {%- endif -%}
     </div>
 
+    {%- comment -%} Phones: filter and sort behind one button, product count in the middle, view switch on the right. {%- endcomment -%}
+    <div class="collection__toolbar">
+      {%- if section.settings.show_gender_filter or has_sort -%}
+        <button type="button" class="collection__tool" data-filter-open aria-haspopup="dialog">
+          {%- render 'icon', name: 'tune' -%}
+          <span>{% if section.settings.show_gender_filter and has_sort %}Filter &amp; sort{% elsif has_sort %}Sort{% else %}Filter{% endif %}</span>
+        </button>
+      {%- endif -%}
+      <p class="collection__count">{{ collection.products_count }} product{% if collection.products_count != 1 %}s{% endif %}</p>
+      <div class="collection__views" role="group" aria-label="Product view">
+        <button type="button" class="collection__view" data-grid-view="grid" aria-pressed="true" aria-label="Two products per row">{%- render 'icon', name: 'grid_view' -%}</button>
+        <button type="button" class="collection__view" data-grid-view="single" aria-pressed="false" aria-label="One product per row">{%- render 'icon', name: 'crop_square' -%}</button>
+      </div>
+    </div>
+
+    {%- if section.settings.show_gender_filter or has_sort -%}
+      <dialog class="filter-sheet" data-filter-sheet aria-labelledby="FilterSheetTitle">
+        <div class="filter-sheet__head">
+          <h2 class="filter-sheet__title" id="FilterSheetTitle">{% if section.settings.show_gender_filter and has_sort %}Filter &amp; sort{% elsif has_sort %}Sort{% else %}Filter{% endif %}</h2>
+          <button type="button" class="filter-sheet__close" data-filter-close aria-label="Close">{%- render 'icon', name: 'close' -%}</button>
+        </div>
+        {%- if section.settings.show_gender_filter -%}
+          <nav class="filter-sheet__group" aria-label="Filter by">
+            <p class="filter-sheet__label">Filter by</p>
+            <a class="filter-sheet__option" href="{{ collection.url }}{{ sort_query }}"{% unless is_mens or is_womens %} aria-current="true"{% endunless %}>All{% unless is_mens or is_womens %}{%- render 'icon', name: 'check' -%}{% endunless %}</a>
+            <a class="filter-sheet__option" href="{{ collection.url }}/{{ mens_tag }}{{ sort_query }}"{% if is_mens %} aria-current="true"{% endif %}>Men’s{% if is_mens %}{%- render 'icon', name: 'check' -%}{% endif %}</a>
+            <a class="filter-sheet__option" href="{{ collection.url }}/{{ womens_tag }}{{ sort_query }}"{% if is_womens %} aria-current="true"{% endif %}>Women’s{% if is_womens %}{%- render 'icon', name: 'check' -%}{% endif %}</a>
+          </nav>
+        {%- endif -%}
+        {%- if has_sort -%}
+          <nav class="filter-sheet__group" aria-label="Sort by">
+            <p class="filter-sheet__label">Sort by</p>
+            {%- for option in collection.sort_options -%}
+              <a class="filter-sheet__option" href="{{ view_url }}?sort_by={{ option.value }}"{% if option.value == current_sort %} aria-current="true"{% endif %}>{{ option.name }}{% if option.value == current_sort %}{%- render 'icon', name: 'check' -%}{% endif %}</a>
+            {%- endfor -%}
+          </nav>
+        {%- endif -%}
+      </dialog>
+    {%- endif -%}
+
     {%- if collection.products.size > 0 -%}
-      <div class="product-grid{% if section.settings.columns == '3' %} product-grid--3{% endif %}">
+      <div data-collection-grid class="product-grid{% if section.settings.columns == '3' %} product-grid--3{% endif %}">
         {%- for product in collection.products -%}
           {%- render 'product-card', product: product -%}
         {%- endfor -%}
       </div>
+      <script>
+        // apply the visitor's saved view before the page paints
+        try { if (localStorage.getItem('ns_grid_view') === 'single') document.currentScript.previousElementSibling.classList.add('product-grid--single'); } catch (e) {}
+      </script>
       {%- if paginate.pages > 1 -%}
         <div class="collection__pagination">{{ paginate | default_pagination }}</div>
       {%- endif -%}

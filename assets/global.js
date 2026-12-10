@@ -298,6 +298,33 @@ document.addEventListener('DOMContentLoaded', function () {
 
   function init(root) {
 
+    /* ── Collection on phones: filter & sort sheet ── */
+    var filterSheet = root.querySelector('[data-filter-sheet]');
+    if (filterSheet && typeof filterSheet.showModal === 'function') {
+      root.querySelector('[data-filter-open]')?.addEventListener('click', function () { filterSheet.showModal(); });
+      filterSheet.querySelector('[data-filter-close]')?.addEventListener('click', function () { filterSheet.close(); });
+      filterSheet.addEventListener('click', function (e) { if (e.target === filterSheet) filterSheet.close(); });
+    }
+
+    /* ── Collection on phones: one or two products per row (remembered) ── */
+    var collGrid = root.querySelector('[data-collection-grid]');
+    var viewButtons = root.querySelectorAll('[data-grid-view]');
+    function setGridView(view) {
+      collGrid?.classList.toggle('product-grid--single', view === 'single');
+      viewButtons.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.gridView === view ? 'true' : 'false'); });
+    }
+    if (viewButtons.length) {
+      var savedView = null;
+      try { savedView = localStorage.getItem('ns_grid_view'); } catch (e) {}
+      setGridView(savedView === 'single' ? 'single' : 'grid');
+      viewButtons.forEach(function (b) {
+        b.addEventListener('click', function () {
+          setGridView(b.dataset.gridView);
+          try { localStorage.setItem('ns_grid_view', b.dataset.gridView); } catch (e) {}
+        });
+      });
+    }
+
     /* ── Mobile drawer ── */
     var drawer = root.querySelector('#MobileDrawer');
     root.querySelector('#DrawerOpen')?.addEventListener('click', function () {
