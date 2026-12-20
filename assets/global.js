@@ -310,48 +310,101 @@ document.addEventListener('DOMContentLoaded', function () {
       if (window.ResizeObserver) new ResizeObserver(setBarHeight).observe(buyBar);
     }
 
-    /* ── Product story: cards slide over one another (desktop "Stack") or ease in as they arrive ── */
-    root.querySelectorAll('[data-pstory]').forEach(function (sec) {
-      var chapters = Array.prototype.slice.call(sec.querySelectorAll('[data-pstory-chapter]'));
-      var effect = sec.getAttribute('data-effect');
+    /* ── Product highlights: swipeable row; on desktop it can also be pinned and moved sideways by the page scroll ── */
+    root.querySelectorAll('[data-highlights]').forEach(function (sec) {
+      var pin = sec.querySelector('[data-highlights-pin]');
+      var sticky = sec.querySelector('[data-highlights-sticky]');
+      var viewport = sec.querySelector('[data-highlights-viewport]');
+      var track = sec.querySelector('[data-highlights-track]');
+      var bar = sec.querySelector('[data-highlights-bar]');
+      var prev = sec.querySelector('[data-highlights-prev]');
+      var next = sec.querySelector('[data-highlights-next]');
+      var cards = Array.prototype.slice.call(sec.querySelectorAll('[data-highlights-card]'));
       var wide = window.matchMedia('(min-width: 850px)');
       var still = window.matchMedia('(prefers-reduced-motion: reduce)');
+      var extra = 0, ticking = false;
+      if (!viewport || !track || !cards.length) return;
 
-      // theme editor: selecting a chapter brings it into view
-      sec.addEventListener('shopify:block:select', function (e) {
-        var c = e.target.closest('[data-pstory-chapter]');
-        if (c) c.scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth', block: 'center' });
-      });
-      if (!chapters.length || effect === 'none' || still.matches) return;
+      function pinned() { return sec.hasAttribute('data-pinned'); }
+      function startPad() { return parseFloat(window.getComputedStyle(viewport).paddingLeft) || 0; }
 
-      // ease in: phones for Stack, every width for Reveal
-      if ('IntersectionObserver' in window) {
-        var reveal = new IntersectionObserver(function (entries) {
-          entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('is-visible'); reveal.unobserve(e.target); } });
-        }, { rootMargin: '0px 0px -10% 0px', threshold: 0.1 });
-        chapters.forEach(function (c) { reveal.observe(c); });
-        sec.setAttribute('data-ready', '');
+      // how far the row still has to travel sideways
+      function measure() {
+        var wantPin = sec.getAttribute('data-mode') === 'pin' && wide.matches && !still.matches;
+        sec.removeAttribute('data-pinned');
+        pin.style.height = ''; track.style.transform = '';
+        if (wantPin) {
+          var travel = track.scrollWidth + startPad() * 2 - viewport.clientWidth;
+          if (travel > 120) {
+            sec.setAttribute('data-pinned', '');
+            extra = travel;
+            pin.style.height = (sticky.offsetHeight + extra) + 'px';
+          }
+        }
+        update();
       }
 
-      // stack: shrink and shade a card a little as the next one slides over it
-      if (effect !== 'stack') return;
-      var ticking = false;
+      function progress() {
+        if (pinned()) {
+          var top = pin.getBoundingClientRect().top;
+          return extra ? Math.min(1, Math.max(0, -top / extra)) : 0;
+        }
+        var max = viewport.scrollWidth - viewport.clientWidth;
+        return max > 0 ? viewport.scrollLeft / max : 0;
+      }
+
       function update() {
         ticking = false;
-        chapters.forEach(function (c, i) {
-          var next = chapters[i + 1], cover = 0;
-          if (next && wide.matches) {
-            var top = parseFloat(window.getComputedStyle(c).top) || 0;
-            var h = c.offsetHeight || 1;
-            cover = Math.min(1, Math.max(0, 1 - (next.getBoundingClientRect().top - top) / h));
-          }
-          c.style.setProperty('--cover', cover.toFixed(3));
-        });
+        var p = progress();
+        if (pinned()) track.style.transform = 'translate3d(' + (-p * extra).toFixed(1) + 'px,0,0)';
+        if (bar) bar.parentNode.style.setProperty('--p', p.toFixed(3));
+        if (prev) prev.disabled = p <= 0.01;
+        if (next) next.disabled = p >= 0.99;
+        if (!still.matches) {
+          // photos drift a little against the card as it crosses the screen
+          var mid = window.innerWidth / 2;
+          cards.forEach(function (c) {
+            var r = c.getBoundingClientRect();
+            var d = (r.left + r.width / 2 - mid) / window.innerWidth;
+            c.style.setProperty('--shift', Math.max(-1, Math.min(1, d * 2)).toFixed(3));
+          });
+        }
       }
       function onScroll() { if (!ticking) { ticking = true; window.requestAnimationFrame(update); } }
+
+      function scrollToCard(i, smooth) {
+        var c = cards[Math.max(0, Math.min(cards.length - 1, i))];
+        if (!c) return;
+        var behavior = smooth && !still.matches ? 'smooth' : 'auto';
+        if (pinned()) {
+          var want = Math.min(extra, Math.max(0, c.offsetLeft));
+          window.scrollTo({ top: pin.getBoundingClientRect().top + window.pageYOffset + want, behavior: behavior });
+        } else {
+          viewport.scrollTo({ left: c.offsetLeft - startPad(), behavior: behavior });
+        }
+      }
+      function currentCard() {
+        var x = pinned() ? progress() * extra : viewport.scrollLeft;
+        var idx = 0;
+        cards.forEach(function (c, i) { if (c.offsetLeft - startPad() <= x + 8) idx = i; });
+        return idx;
+      }
+      if (prev) prev.addEventListener('click', function () { scrollToCard(currentCard() - 1, true); });
+      if (next) next.addEventListener('click', function () { scrollToCard(currentCard() + 1, true); });
+
+      viewport.addEventListener('scroll', onScroll, { passive: true });
       window.addEventListener('scroll', onScroll, { passive: true });
-      window.addEventListener('resize', onScroll);
-      update();
+      window.addEventListener('resize', measure);
+      if (wide.addEventListener) { wide.addEventListener('change', measure); still.addEventListener('change', measure); }
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+      window.addEventListener('load', measure);
+      measure();
+
+      // theme editor: selecting a card brings it into view
+      sec.addEventListener('shopify:block:select', function (e) {
+        var c = e.target.closest('[data-highlights-card]');
+        if (c) scrollToCard(cards.indexOf(c), true);
+      });
     });
 
     /* ── Collection on phones: filter & sort sheet ── */
