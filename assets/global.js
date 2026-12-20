@@ -298,15 +298,29 @@ document.addEventListener('DOMContentLoaded', function () {
 
   function init(root) {
 
-    /* ── Product page: keep the footer clear of the pinned buy buttons ── */
+    /* ── Product page: buy bars. Phones always show the bottom bar (.product-actions). On desktop a slim bar
+          appears once the Add to bag button has scrolled out of view. The footer keeps clear of whichever is showing. ── */
     var buyBar = root.querySelector('.product-actions');
+    var deskBar = root.querySelector('[data-buy-bar]');
+    var addBtn = root.querySelector('#AddToCart');
     if (buyBar) {
       var setBarHeight = function () {
-        var fixed = window.getComputedStyle(buyBar).position === 'fixed';
-        document.documentElement.style.setProperty('--buy-bar-h', (fixed ? buyBar.offsetHeight : 0) + 'px');
+        var h = 0;
+        if (window.getComputedStyle(buyBar).position === 'fixed') h = buyBar.offsetHeight;
+        else if (deskBar && deskBar.classList.contains('is-visible')) h = deskBar.offsetHeight;
+        document.documentElement.style.setProperty('--buy-bar-h', h + 'px');
+      };
+      var updateDeskBar = function () {
+        if (!deskBar || !addBtn) return;
+        var r = addBtn.getBoundingClientRect();
+        var show = r.bottom < 0 && window.getComputedStyle(buyBar).position !== 'fixed';   // scrolled past it, not just below the fold
+        deskBar.classList.toggle('is-visible', show);
+        setBarHeight();
       };
       setBarHeight();
-      window.addEventListener('resize', setBarHeight);
+      updateDeskBar();
+      window.addEventListener('resize', function () { setBarHeight(); updateDeskBar(); });
+      window.addEventListener('scroll', updateDeskBar, { passive: true });
       if (window.ResizeObserver) new ResizeObserver(setBarHeight).observe(buyBar);
     }
 
@@ -506,7 +520,12 @@ document.addEventListener('DOMContentLoaded', function () {
           var btn = root.querySelector('#AddToCart');
           if (btn) {
             btn.disabled = !avail;
-            btn.textContent = avail ? 'Add to Bag — ' + matched.dataset.price : 'Sold Out';
+            btn.textContent = avail ? 'Add to bag \u2022 ' + matched.dataset.price : 'Sold out';
+          }
+          var barBtn = root.querySelector('[data-buy-bar-btn]');
+          if (barBtn) {
+            barBtn.disabled = !avail;
+            barBtn.textContent = avail ? 'Add to bag \u2022 ' + matched.dataset.price : 'Sold out';
           }
           var saveBtn = root.querySelector('#SaveProduct');
           if (saveBtn) saveBtn.dataset.price = matched.dataset.price;

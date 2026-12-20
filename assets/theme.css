@@ -102,10 +102,9 @@ h3, .h3 { font-size: var(--h3-size); }
   gap: var(--sp-1);
   min-height: var(--sp-6);
   padding: var(--sp-1) var(--sp-4);
-  font-size: var(--fs-12); line-height: var(--lh-12);
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-size: var(--fs-16); line-height: var(--lh-16, 1.4);
+  font-weight: 600;
+  letter-spacing: 0.005em;
   border-radius: 999px;
   border: 1.5px solid var(--accent);
   background: var(--accent);
@@ -546,10 +545,9 @@ body:has(.hero--header-light) .site-header--transparent .site-header__logo img {
   background: rgba(255,255,255,0.95);
   color: var(--text);
   font: inherit;
-  font-size: var(--fs-12); line-height: var(--lh-12);
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-size: var(--fs-16); line-height: var(--lh-16, 1.4);
+  font-weight: 600;
+  letter-spacing: 0.005em;
 }
 .quick-add__btn:hover { background: #fff; }
 .quick-add__btn:disabled { opacity: 0.6; cursor: default; }
@@ -1227,6 +1225,27 @@ body:has(.hero--header-light) .site-header--transparent .site-header__logo img {
 .product-actions .shopify-payment-button__button { width: 100%; min-height: var(--sp-7); border-radius: 999px; }
 .product-actions .shopify-payment-button__more-options { display: none; }
 
+/* Footer keeps clear of whichever buy bar is showing (--buy-bar-h is set from the bar's real height) */
+body:has(.product-actions) .footer-main { padding-bottom: calc(var(--sp-4) + var(--buy-bar-h, 0px)); }
+
+/* Desktop: a slim bar that slides up once the Add to bag button has scrolled out of view */
+.buy-bar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+  padding-block: var(--sp-2);
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  border-top: 1px solid var(--border);
+  transform: translateY(100%); visibility: hidden;
+  transition: transform 0.3s ease, visibility 0s linear 0.3s;
+}
+.buy-bar.is-visible { transform: none; visibility: visible; transition: transform 0.3s ease; }
+.buy-bar__inner { display: flex; align-items: center; gap: var(--sp-2); }
+.buy-bar__img { width: var(--sp-6); height: var(--sp-6); object-fit: cover; border-radius: var(--sp-1); background: var(--surface); flex: none; }
+.buy-bar__name { flex: 1; min-width: 0; margin: 0; font-weight: 700; font-size: var(--fs-16); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.buy-bar__btn { flex: none; min-width: 16rem; }
+@media (max-width: 949px) { .buy-bar { display: none; } }
+@media (prefers-reduced-motion: reduce) { .buy-bar, .buy-bar.is-visible { transition: none; } }
+
 /* Phones and tablets (single column): breadcrumb, title with save heart, and price come first, then the photos.
    .product-info drops out of the layout so its children can be ordered alongside the gallery. */
 @media (max-width: 949px) {
@@ -1239,20 +1258,28 @@ body:has(.hero--header-light) .site-header--transparent .site-header__logo img {
   .product-info > .rating-summary { order: 4; }
   .product-gallery { order: 5; margin-bottom: var(--sp-2); }
 
-  /* Buy buttons: pinned to the bottom of the screen on phones and tablets, a little shorter than on desktop */
+  /* Buy buttons: pinned to the bottom of the screen on phones and tablets, a little shorter than on desktop.
+     The backing is a blurred white that fades out upward, so the page seems to melt into it. */
   .product-actions {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+    isolation: isolate;
     margin: 0; gap: var(--sp-1);
-    padding: var(--sp-2) max(var(--sp-3), calc((100% - 32rem) / 2)) calc(var(--sp-2) + env(safe-area-inset-bottom, 0px));
-    background: var(--bg);
-    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.08);
+    padding: var(--sp-4) max(var(--sp-3), calc((100% - 32rem) / 2)) calc(var(--sp-2) + env(safe-area-inset-bottom, 0px));
+    background: none;
+  }
+  .product-actions::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: linear-gradient(to top, color-mix(in srgb, var(--bg) 88%, transparent) 0%, color-mix(in srgb, var(--bg) 70%, transparent) 55%, transparent 100%);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    -webkit-mask-image: linear-gradient(to top, #000 0%, #000 55%, transparent 100%);
+    mask-image: linear-gradient(to top, #000 0%, #000 55%, transparent 100%);
   }
   .product-actions .btn--lg { min-height: var(--sp-6); }
   .product-actions .shopify-payment-button { --shopify-accelerated-checkout-button-block-size: var(--sp-6); }
   .product-actions .shopify-payment-button__button { min-height: var(--sp-6); }
   /* leave room under the footer so the bar never covers its last line (--buy-bar-h is set from the bar's real height) */
-  body:has(.product-actions) .footer-main { padding-bottom: calc(var(--sp-4) + var(--buy-bar-h, 8rem)); }
 }
+
 }
 }
 
