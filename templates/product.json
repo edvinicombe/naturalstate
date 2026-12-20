@@ -16,15 +16,55 @@
         "size_guide_intro": "<p>Measurements are in centimetres. Measure around the fullest part of your chest and your natural waist. Between sizes? Size up for a relaxed fit.</p>",
         "size_guide_table": "",
         "show_shop_pay": true,
+        "materials_care_text": "<p>Engineered performance fabric. Machine wash cold, hang dry.</p>",
         "size_fit_text": "<p>Runs true to size. If you're between sizes, we recommend sizing up for a relaxed fit.</p>"
       }
     },
     "details": {
       "type": "product-details",
+      "blocks": {
+        "chapter_1": {
+          "type": "chapter",
+          "settings": {
+            "label": "Made by runners",
+            "heading": "Designed by runners",
+            "text": "<p>Every piece starts with a runner's problem. We design it, then put it through real miles before it ever reaches the shop floor.</p>"
+          }
+        },
+        "chapter_2": {
+          "type": "chapter",
+          "settings": {
+            "label": "Built to last",
+            "heading": "Tested on the roads and trails you actually run",
+            "text": "<p>Built to hold up on the roads and trails you actually run, mile after mile.</p>"
+          }
+        },
+        "chapter_3": {
+          "type": "chapter",
+          "settings": {
+            "label": "Made to move",
+            "heading": "Nothing in the way",
+            "text": "<p>Cut for movement and light enough to forget you're wearing it, so all that's left is the run.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "chapter_1",
+        "chapter_2",
+        "chapter_3"
+      ],
       "settings": {
         "eyebrow": "The Details",
-        "heading": "More About This Product",
-        "fallback_text": "Every piece is designed and tested by runners who put it through real miles before it ever reaches the shop floor — built to hold up on the roads and trails you actually run."
+        "heading": "More about this product",
+        "header_align": "left",
+        "image_side": "alternate",
+        "card_height": "medium",
+        "mobile_image_shape": "portrait",
+        "corner_radius": 16,
+        "show_numbers": true,
+        "effect": "stack",
+        "padding_top": 0,
+        "padding_bottom": 96
       }
     },
     "reviews": {

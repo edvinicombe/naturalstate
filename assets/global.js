@@ -298,6 +298,62 @@ document.addEventListener('DOMContentLoaded', function () {
 
   function init(root) {
 
+    /* ── Product page: keep the footer clear of the pinned buy buttons ── */
+    var buyBar = root.querySelector('.product-actions');
+    if (buyBar) {
+      var setBarHeight = function () {
+        var fixed = window.getComputedStyle(buyBar).position === 'fixed';
+        document.documentElement.style.setProperty('--buy-bar-h', (fixed ? buyBar.offsetHeight : 0) + 'px');
+      };
+      setBarHeight();
+      window.addEventListener('resize', setBarHeight);
+      if (window.ResizeObserver) new ResizeObserver(setBarHeight).observe(buyBar);
+    }
+
+    /* ── Product story: cards slide over one another (desktop "Stack") or ease in as they arrive ── */
+    root.querySelectorAll('[data-pstory]').forEach(function (sec) {
+      var chapters = Array.prototype.slice.call(sec.querySelectorAll('[data-pstory-chapter]'));
+      var effect = sec.getAttribute('data-effect');
+      var wide = window.matchMedia('(min-width: 850px)');
+      var still = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+      // theme editor: selecting a chapter brings it into view
+      sec.addEventListener('shopify:block:select', function (e) {
+        var c = e.target.closest('[data-pstory-chapter]');
+        if (c) c.scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth', block: 'center' });
+      });
+      if (!chapters.length || effect === 'none' || still.matches) return;
+
+      // ease in: phones for Stack, every width for Reveal
+      if ('IntersectionObserver' in window) {
+        var reveal = new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('is-visible'); reveal.unobserve(e.target); } });
+        }, { rootMargin: '0px 0px -10% 0px', threshold: 0.1 });
+        chapters.forEach(function (c) { reveal.observe(c); });
+        sec.setAttribute('data-ready', '');
+      }
+
+      // stack: shrink and shade a card a little as the next one slides over it
+      if (effect !== 'stack') return;
+      var ticking = false;
+      function update() {
+        ticking = false;
+        chapters.forEach(function (c, i) {
+          var next = chapters[i + 1], cover = 0;
+          if (next && wide.matches) {
+            var top = parseFloat(window.getComputedStyle(c).top) || 0;
+            var h = c.offsetHeight || 1;
+            cover = Math.min(1, Math.max(0, 1 - (next.getBoundingClientRect().top - top) / h));
+          }
+          c.style.setProperty('--cover', cover.toFixed(3));
+        });
+      }
+      function onScroll() { if (!ticking) { ticking = true; window.requestAnimationFrame(update); } }
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll);
+      update();
+    });
+
     /* ── Collection on phones: filter & sort sheet ── */
     var filterSheet = root.querySelector('[data-filter-sheet]');
     if (filterSheet && typeof filterSheet.showModal === 'function') {
