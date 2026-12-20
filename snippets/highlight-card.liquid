@@ -1,0 +1,26 @@
+{%- comment -%}
+  One card of the Product highlights section. Used for both the cards a product sets itself (metaobjects) and the
+  default cards set in the theme editor (blocks).
+  Params: image, alt, number, label, heading, text (html), figure, caption, button_label, button_link, shopify_attributes
+{%- endcomment -%}
+<li class="highlights__card{% unless image %} highlights__card--no-img{% endunless %}" data-highlights-card {{ shopify_attributes }}>
+  {%- if image -%}
+    <img class="highlights__img" src="{{ image | image_url: width: 900 }}"
+         srcset="{{ image | image_url: width: 500 }} 500w, {{ image | image_url: width: 900 }} 900w, {{ image | image_url: width: 1400 }} 1400w"
+         sizes="(min-width: 850px) 28rem, 80vw"
+         alt="{{ alt | escape }}" loading="lazy" width="900" height="1125">
+  {%- endif -%}
+  {%- if figure != blank -%}
+    <p class="highlights__figure"><strong>{{ figure }}</strong>{% if caption != blank %}<span>{{ caption }}</span>{% endif %}</p>
+  {%- endif -%}
+  <div class="highlights__text">
+    {%- if number != blank or label != blank -%}
+      <p class="eyebrow highlights__label">{{ number }}{% if number != blank and label != blank %} &mdash; {% endif %}{{ label }}</p>
+    {%- endif -%}
+    {%- if heading != blank -%}<h3 class="highlights__title">{{ heading }}</h3>{%- endif -%}
+    {%- if text != blank -%}<div class="highlights__body rte">{{ text }}</div>{%- endif -%}
+    {%- if button_label != blank and button_link != blank -%}
+      <a href="{{ button_link }}" class="btn btn--light highlights__btn">{{ button_label }}</a>
+    {%- endif -%}
+  </div>
+</li>

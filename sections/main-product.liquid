@@ -94,8 +94,35 @@
         <div class="product-info__desc">{{ product.description }}</div>
       {%- endif -%}
 
-      {%- form 'product', product -%}
+      {%- form 'product', product, id: 'ProductForm' -%}
+        {%- comment -%}
+          A product with one variant has Shopify's built-in "Title / Default Title" option: nothing to choose, so no swatch.
+          When there is no colour option, the product's Colour field (category metafield) is shown as a plain label instead.
+        {%- endcomment -%}
+        {%- assign has_colour_option = false -%}
         {%- for option in product.options_with_values -%}
+          {%- assign option_key = option.name | downcase -%}
+          {%- if option_key == 'color' or option_key == 'colour' -%}{%- assign has_colour_option = true -%}{%- endif -%}
+        {%- endfor -%}
+        {%- unless has_colour_option -%}
+          {%- assign colour_entries = product.metafields.shopify['color-pattern'].value -%}
+          {%- if colour_entries != blank -%}
+            <div class="product-option product-option--static">
+              <div class="option-label"><span>Colour</span></div>
+              <div class="colour-chips">
+                {%- for entry in colour_entries -%}
+                  <span class="colour-chip">
+                    {%- if entry.color.value != blank -%}<i class="colour-chip__dot" style="background: {{ entry.color.value }}"></i>{%- endif -%}
+                    {{- entry.label.value -}}
+                  </span>
+                {%- endfor -%}
+              </div>
+            </div>
+          {%- endif -%}
+        {%- endunless -%}
+
+        {%- for option in product.options_with_values -%}
+          {%- if product.has_only_default_variant -%}{%- continue -%}{%- endif -%}
           <div class="product-option">
             <div class="option-label">
               <span>{{ option.name }}</span>
@@ -125,9 +152,9 @@
           <button type="submit" id="AddToCart" class="btn btn--full btn--lg"
                   {% unless product.selected_or_first_available_variant.available %}disabled{% endunless %}>
             {%- if product.selected_or_first_available_variant.available -%}
-              Add to Bag — {{ product.selected_or_first_available_variant.price | money }}
+              Add to bag &bull; {{ product.selected_or_first_available_variant.price | money }}
             {%- else -%}
-              Sold Out
+              Sold out
             {%- endif -%}
           </button>
           {%- if section.settings.show_shop_pay and product.selected_or_first_available_variant.available -%}
@@ -164,6 +191,27 @@
       </div>
     </div>
 
+  </div>
+</div>
+
+{%- comment -%}
+  Desktop only: once the Add to bag button in the info column has scrolled out of view, this bar keeps it within reach
+  (phones always have the bottom bar above). It submits the same form.
+{%- endcomment -%}
+<div class="buy-bar" data-buy-bar>
+  <div class="page-width buy-bar__inner">
+    {%- if product.featured_image -%}
+      <img class="buy-bar__img" src="{{ product.featured_image | image_url: width: 120 }}" alt="" width="48" height="48" loading="lazy">
+    {%- endif -%}
+    <p class="buy-bar__name">{{ product.title }}</p>
+    <button type="submit" form="ProductForm" class="btn buy-bar__btn" data-buy-bar-btn
+            {% unless product.selected_or_first_available_variant.available %}disabled{% endunless %}>
+      {%- if product.selected_or_first_available_variant.available -%}
+        Add to bag &bull; {{ product.selected_or_first_available_variant.price | money }}
+      {%- else -%}
+        Sold out
+      {%- endif -%}
+    </button>
   </div>
 </div>
 
@@ -218,7 +266,7 @@
     { "type": "richtext", "id": "size_guide_intro", "label": "Fallback intro", "info": "Used with the fallback table below, for products that have no size guide page.", "default": "<p>Measurements are in centimetres. Measure around the fullest part of your chest and your natural waist. Between sizes? Size up for a relaxed fit.</p>" },
     { "type": "textarea", "id": "size_guide_table", "label": "Fallback size guide table", "info": "Only used for products with no size guide page (product metafield custom.size_guide). One row per line, columns separated by |; the first line is the header. Leave empty to show no Size guide link on those products." },
     { "type": "header", "content": "Checkout buttons" },
-    { "type": "checkbox", "id": "show_shop_pay", "label": "Show Shop Pay and express checkout buttons", "info": "Under Add to Bag. Which buttons appear (Shop Pay, Apple Pay, Google Pay) depends on the payment methods enabled in your Shopify checkout settings.", "default": true },
+    { "type": "checkbox", "id": "show_shop_pay", "label": "Show Shop Pay and express checkout buttons", "info": "Under Add to bag. Which buttons appear (Shop Pay, Apple Pay, Google Pay) depends on the payment methods enabled in your Shopify checkout settings.", "default": true },
     { "type": "header", "content": "Product tabs" },
     { "type": "richtext", "id": "materials_care_text", "label": "Materials & Care content", "info": "Shown on every product. A product with its own materials metafield (custom.materials) shows that instead. Leave empty to hide the tab.", "default": "<p>Engineered performance fabric. Machine wash cold, hang dry.</p>" },
     { "type": "richtext", "id": "size_fit_text", "label": "Size & Fit content", "default": "<p>Runs true to size. If you're between sizes, we recommend sizing up for a relaxed fit.</p>" }
