@@ -90,6 +90,10 @@
 
       {%- render 'review-summary' -%}
 
+      {%- if product.description != blank -%}
+        <div class="product-info__desc">{{ product.description }}</div>
+      {%- endif -%}
+
       {%- form 'product', product -%}
         {%- for option in product.options_with_values -%}
           <div class="product-option">
@@ -131,10 +135,6 @@
           {%- endif -%}
         </div>
       {%- endform -%}
-
-      {%- if product.description != blank -%}
-        <div class="product-info__desc">{{ product.description }}</div>
-      {%- endif -%}
 
       <div class="accordion">
         {%- if product.metafields.custom.details != blank -%}
