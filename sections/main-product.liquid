@@ -19,7 +19,7 @@
   <div class="product-layout">
 
     <!-- Gallery -->
-    <div>
+    <div class="product-gallery">
       <div class="gallery__main">
         <img id="GalleryMain" src="{{ product.featured_image | image_url: width: 1400 }}" alt="{{ product.featured_image.alt | escape }}" loading="eager">
       </div>
@@ -96,7 +96,7 @@
 
       {%- form 'product', product -%}
         {%- for option in product.options_with_values -%}
-          <div style="margin-bottom:24px;">
+          <div class="product-option">
             <div class="option-label">
               <span>{{ option.name }}</span>
               {%- if option.name == 'Size' and guide_mode != blank -%}<button type="button" class="size-guide-link" data-size-guide-open>Size guide</button>{%- endif -%}
@@ -122,6 +122,7 @@
         </select>
 
         <div class="product-actions">
+          <p class="product-actions__summary" aria-hidden="true">{{ product.title }}</p>
           <button type="submit" id="AddToCart" class="btn btn--full btn--lg"
                   {% unless product.selected_or_first_available_variant.available %}disabled{% endunless %}>
             {%- if product.selected_or_first_available_variant.available -%}
@@ -147,10 +148,14 @@
           <summary>Shipping &amp; Returns</summary>
           <div class="body">Free UK shipping on orders over £75. Free returns within 30 days — run in them, then decide.</div>
         </details>
-        <details>
-          <summary>Materials &amp; Care</summary>
-          <div class="body">{{ product.metafields.custom.materials | default: 'Engineered performance fabric. Machine wash cold, hang dry.' }}</div>
-        </details>
+        {%- comment -%} Materials & care: written in the section settings for every product; a product's own custom.materials metafield replaces it for that product. {%- endcomment -%}
+        {%- assign materials_text = product.metafields.custom.materials | default: section.settings.materials_care_text -%}
+        {%- if materials_text != blank -%}
+          <details>
+            <summary>Materials &amp; Care</summary>
+            <div class="body rte">{{ materials_text }}</div>
+          </details>
+        {%- endif -%}
         {%- if section.settings.size_fit_text != blank -%}
           <details>
             <summary>Size &amp; Fit</summary>
@@ -215,12 +220,9 @@
     { "type": "textarea", "id": "size_guide_table", "label": "Fallback size guide table", "info": "Only used for products with no size guide page (product metafield custom.size_guide). One row per line, columns separated by |; the first line is the header. Leave empty to show no Size guide link on those products." },
     { "type": "header", "content": "Checkout buttons" },
     { "type": "checkbox", "id": "show_shop_pay", "label": "Show Shop Pay and express checkout buttons", "info": "Under Add to Bag. Which buttons appear (Shop Pay, Apple Pay, Google Pay) depends on the payment methods enabled in your Shopify checkout settings.", "default": true },
-    {
-      "type": "richtext",
-      "id": "size_fit_text",
-      "label": "Size & Fit content",
-      "default": "<p>Runs true to size. If you're between sizes, we recommend sizing up for a relaxed fit.</p>"
-    }
+    { "type": "header", "content": "Product tabs" },
+    { "type": "richtext", "id": "materials_care_text", "label": "Materials & Care content", "info": "Shown on every product. A product with its own materials metafield (custom.materials) shows that instead. Leave empty to hide the tab.", "default": "<p>Engineered performance fabric. Machine wash cold, hang dry.</p>" },
+    { "type": "richtext", "id": "size_fit_text", "label": "Size & Fit content", "default": "<p>Runs true to size. If you're between sizes, we recommend sizing up for a relaxed fit.</p>" }
   ]
 }
 {% endschema %}

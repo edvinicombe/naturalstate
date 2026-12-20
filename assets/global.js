@@ -298,6 +298,49 @@ document.addEventListener('DOMContentLoaded', function () {
 
   function init(root) {
 
+    /* ── Product page: keep the footer clear of the pinned buy buttons ── */
+    var buyBar = root.querySelector('.product-actions');
+    if (buyBar) {
+      var setBarHeight = function () {
+        var fixed = window.getComputedStyle(buyBar).position === 'fixed';
+        document.documentElement.style.setProperty('--buy-bar-h', (fixed ? buyBar.offsetHeight : 0) + 'px');
+      };
+      setBarHeight();
+      window.addEventListener('resize', setBarHeight);
+      if (window.ResizeObserver) new ResizeObserver(setBarHeight).observe(buyBar);
+    }
+
+    /* ── Product story: photo changes with the chapter in view; chapters ease in as they arrive ── */
+    root.querySelectorAll('[data-pstory]').forEach(function (sec) {
+      var chapters = sec.querySelectorAll('[data-pstory-chapter]');
+      var images = sec.querySelectorAll('.pstory__img');
+      var counter = sec.querySelector('[data-pstory-current]');
+      if (!chapters.length || !('IntersectionObserver' in window)) return;   // reduced-motion visitors still get the photo changes, just without the easing (see the stylesheet)
+
+      function setActive(i) {
+        images.forEach(function (img, k) { img.classList.toggle('is-active', k === i); });
+        if (counter) counter.textContent = '0' + (i + 1);
+      }
+      // reveal each chapter once it is a little way into view
+      var reveal = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) { if (e.isIntersecting) e.target.classList.add('is-visible'); });
+      }, { rootMargin: '0px 0px -12% 0px', threshold: 0.15 });
+      // the chapter crossing the middle of the screen decides which photo is pinned
+      var focus = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) setActive(Array.prototype.indexOf.call(chapters, e.target));
+        });
+      }, { rootMargin: '-45% 0px -45% 0px', threshold: 0 });
+      chapters.forEach(function (c) { reveal.observe(c); focus.observe(c); });
+      sec.setAttribute('data-ready', '');
+
+      // theme editor: selecting a chapter brings it into view
+      sec.addEventListener('shopify:block:select', function (e) {
+        var c = e.target.closest('[data-pstory-chapter]');
+        if (c) c.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    });
+
     /* ── Collection on phones: filter & sort sheet ── */
     var filterSheet = root.querySelector('[data-filter-sheet]');
     if (filterSheet && typeof filterSheet.showModal === 'function') {
