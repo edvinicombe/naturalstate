@@ -55,7 +55,16 @@
       ],
       "settings": {
         "eyebrow": "The Details",
-        "heading": "More about this product"
+        "heading": "More about this product",
+        "header_align": "left",
+        "image_side": "alternate",
+        "card_height": "medium",
+        "mobile_image_shape": "portrait",
+        "corner_radius": 16,
+        "show_numbers": true,
+        "effect": "stack",
+        "padding_top": 0,
+        "padding_bottom": 96
       }
     },
     "reviews": {

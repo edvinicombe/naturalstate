@@ -310,35 +310,48 @@ document.addEventListener('DOMContentLoaded', function () {
       if (window.ResizeObserver) new ResizeObserver(setBarHeight).observe(buyBar);
     }
 
-    /* ── Product story: photo changes with the chapter in view; chapters ease in as they arrive ── */
+    /* ── Product story: cards slide over one another (desktop "Stack") or ease in as they arrive ── */
     root.querySelectorAll('[data-pstory]').forEach(function (sec) {
-      var chapters = sec.querySelectorAll('[data-pstory-chapter]');
-      var images = sec.querySelectorAll('.pstory__img');
-      var counter = sec.querySelector('[data-pstory-current]');
-      if (!chapters.length || !('IntersectionObserver' in window)) return;   // reduced-motion visitors still get the photo changes, just without the easing (see the stylesheet)
-
-      function setActive(i) {
-        images.forEach(function (img, k) { img.classList.toggle('is-active', k === i); });
-        if (counter) counter.textContent = '0' + (i + 1);
-      }
-      // reveal each chapter once it is a little way into view
-      var reveal = new IntersectionObserver(function (entries) {
-        entries.forEach(function (e) { if (e.isIntersecting) e.target.classList.add('is-visible'); });
-      }, { rootMargin: '0px 0px -12% 0px', threshold: 0.15 });
-      // the chapter crossing the middle of the screen decides which photo is pinned
-      var focus = new IntersectionObserver(function (entries) {
-        entries.forEach(function (e) {
-          if (e.isIntersecting) setActive(Array.prototype.indexOf.call(chapters, e.target));
-        });
-      }, { rootMargin: '-45% 0px -45% 0px', threshold: 0 });
-      chapters.forEach(function (c) { reveal.observe(c); focus.observe(c); });
-      sec.setAttribute('data-ready', '');
+      var chapters = Array.prototype.slice.call(sec.querySelectorAll('[data-pstory-chapter]'));
+      var effect = sec.getAttribute('data-effect');
+      var wide = window.matchMedia('(min-width: 850px)');
+      var still = window.matchMedia('(prefers-reduced-motion: reduce)');
 
       // theme editor: selecting a chapter brings it into view
       sec.addEventListener('shopify:block:select', function (e) {
         var c = e.target.closest('[data-pstory-chapter]');
-        if (c) c.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (c) c.scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth', block: 'center' });
       });
+      if (!chapters.length || effect === 'none' || still.matches) return;
+
+      // ease in: phones for Stack, every width for Reveal
+      if ('IntersectionObserver' in window) {
+        var reveal = new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('is-visible'); reveal.unobserve(e.target); } });
+        }, { rootMargin: '0px 0px -10% 0px', threshold: 0.1 });
+        chapters.forEach(function (c) { reveal.observe(c); });
+        sec.setAttribute('data-ready', '');
+      }
+
+      // stack: shrink and shade a card a little as the next one slides over it
+      if (effect !== 'stack') return;
+      var ticking = false;
+      function update() {
+        ticking = false;
+        chapters.forEach(function (c, i) {
+          var next = chapters[i + 1], cover = 0;
+          if (next && wide.matches) {
+            var top = parseFloat(window.getComputedStyle(c).top) || 0;
+            var h = c.offsetHeight || 1;
+            cover = Math.min(1, Math.max(0, 1 - (next.getBoundingClientRect().top - top) / h));
+          }
+          c.style.setProperty('--cover', cover.toFixed(3));
+        });
+      }
+      function onScroll() { if (!ticking) { ticking = true; window.requestAnimationFrame(update); } }
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll);
+      update();
     });
 
     /* ── Collection on phones: filter & sort sheet ── */
