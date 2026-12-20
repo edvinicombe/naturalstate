@@ -90,10 +90,6 @@
 
       {%- render 'review-summary' -%}
 
-      {%- if product.description != blank -%}
-        <div class="product-info__desc">{{ product.description }}</div>
-      {%- endif -%}
-
       {%- form 'product', product -%}
         {%- for option in product.options_with_values -%}
           <div class="product-option">
@@ -122,7 +118,6 @@
         </select>
 
         <div class="product-actions">
-          <p class="product-actions__summary" aria-hidden="true">{{ product.title }}</p>
           <button type="submit" id="AddToCart" class="btn btn--full btn--lg"
                   {% unless product.selected_or_first_available_variant.available %}disabled{% endunless %}>
             {%- if product.selected_or_first_available_variant.available -%}
@@ -136,6 +131,10 @@
           {%- endif -%}
         </div>
       {%- endform -%}
+
+      {%- if product.description != blank -%}
+        <div class="product-info__desc">{{ product.description }}</div>
+      {%- endif -%}
 
       <div class="accordion">
         {%- if product.metafields.custom.details != blank -%}
