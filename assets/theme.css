@@ -29,6 +29,7 @@
   --radius-card: var(--sp-2);     /* every card: 16px corners */
   --gap:         var(--sp-3);
   --announce-h:  0px;            /* height of the announcement bar, when shown */
+  --bg-soft:     #fafafa;        /* soft grey panels: reassurance strip, order summary */
   --section-gap: var(--sp-10);   /* space between sections: 80px, 64px on phones */
   --header-h:    calc(var(--logo-h, 2.5rem) + var(--sp-6));
 }
@@ -1374,7 +1375,7 @@ body:has(.hero--header-light) .site-header--transparent .site-header__logo img {
   margin-top: var(--sp-1);
 }
 .order-summary {
-  background: var(--surface);
+  background: var(--bg-soft);
   border: 1px solid var(--border);
   padding: var(--sp-4);
   position: sticky;
@@ -1573,7 +1574,7 @@ html.no-scroll { overflow: hidden; }
 }
 
 /* ── Reassurance strip ── */
-.reassurance { background: #fafafa; padding-block: var(--sp-7); }
+.reassurance { background: var(--bg-soft); padding-block: var(--sp-7); }
 .reassurance__grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
