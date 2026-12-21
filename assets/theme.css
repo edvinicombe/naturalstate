@@ -29,7 +29,7 @@
   --radius-card: var(--sp-2);     /* every card: 16px corners */
   --gap:         var(--sp-3);
   --announce-h:  0px;            /* height of the announcement bar, when shown */
-  --section-gap: var(--sp-10);   /* space between sections: 80px, 24px on phones */
+  --section-gap: var(--sp-10);   /* space between sections: 80px, 64px on phones */
   --header-h:    calc(var(--logo-h, 2.5rem) + var(--sp-6));
 }
 
@@ -69,8 +69,8 @@ input[type="radio"], input[type="checkbox"] { margin: 0; }
 .section-pad + .section-pad,
 main .shopify-section + .shopify-section > .section-pad:first-child { padding-top: 0; }
 @media (max-width: 749px) {
-  :root { --section-gap: var(--sp-3); }   /* phones: 24px above and below every section, everywhere */
-  .section-pad--sm { padding-block: var(--section-gap); }
+  :root { --section-gap: var(--sp-8); }
+  .section-pad--sm { padding-block: var(--sp-5); }
 }
 
 /* ── Type ── */
@@ -1816,7 +1816,7 @@ a[href^="mailto:"]:not(.contact-card) { text-decoration: underline; text-underli
 /* ── One header-to-content gap for every inner page ──
    The homepage opens with a full-bleed hero, so it is the only page without it. */
 #MainContent:not(:has(.hero)) { padding-top: var(--page-top); }
-@media (max-width: 749px) { #MainContent:not(:has(.hero)) { padding-top: var(--sp-4); } }   /* 32px on phones */
+@media (max-width: 749px) { #MainContent:not(:has(.hero)) { padding-top: var(--sp-3); } }   /* 24px on phones */
 #MainContent > .shopify-section:first-child > .section-pad,
 #MainContent > .shopify-section:first-child > .section-pad--sm { padding-top: 0; }
 
@@ -1826,12 +1826,4 @@ a[href^="mailto:"]:not(.contact-card) { text-decoration: underline; text-underli
   .btn--lg { min-height: calc(var(--sp-7) - 8px); }
   .product-actions .btn--lg { min-height: calc(var(--sp-6) - 8px); }   /* the pinned bar was already 48px: now 40px */
   .product-actions .shopify-payment-button__button { min-height: calc(var(--sp-6) - 8px); }
-}
-
-/* ── Phones: the same 24px padding above and below every section ── */
-@media (max-width: 749px) {
-  .highlights { padding-block: 0 var(--section-gap); }          /* ignores the section's desktop spacing settings */
-  .reassurance { padding-block: var(--section-gap); }
-  .footer-newsletter-band { padding-block: var(--section-gap); }
-  .footer-main { padding-block: var(--section-gap) var(--sp-4); }
 }
