@@ -16,6 +16,7 @@
         "size_guide_intro": "<p>Measurements are in centimetres. Measure around the fullest part of your chest and your natural waist. Between sizes? Size up for a relaxed fit.</p>",
         "size_guide_table": "",
         "show_shop_pay": true,
+        "shipping_returns_text": "<p>Free UK shipping on orders over £75. Free returns within 30 days — run in them, then decide.</p>",
         "materials_care_text": "<p>Engineered performance fabric. Machine wash cold, hang dry.</p>",
         "size_fit_text": "<p>Runs true to size. If you're between sizes, we recommend sizing up for a relaxed fit.</p>"
       }
@@ -56,8 +57,9 @@
       "settings": {
         "eyebrow": "The Details",
         "heading": "More about this product",
-        "scroll_mode": "pin",
-        "card_shape": "landscape",
+        "feature_first": true,
+        "card_height": "medium",
+        "effect": "reveal",
         "corner_radius": 16,
         "shade": 55,
         "show_numbers": true,

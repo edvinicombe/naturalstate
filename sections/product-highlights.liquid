@@ -1,9 +1,8 @@
 {%- comment -%}
-  Product highlights: a row of tall photo cards with the text on the photo.
+  Product highlights: a grid of photo cards with the text on the photo. The first card is featured (large) beside two
+  smaller ones, and the rest follow in rows. Cards ease in as the page scrolls.
   - Every product can set its own cards: product > Highlights (metafield custom.highlights, a list of "Product highlight" entries).
   - Products without their own cards show the default cards added as blocks in the theme editor.
-  - Desktop: "Scroll sideways" pins the row while the page scrolls, moving it left as you scroll. "Swipe" leaves the page alone
-    and uses arrows. Phones always swipe.
 {%- endcomment -%}
 {%- assign own = product.metafields.custom.highlights.value -%}
 {%- assign use_own = false -%}
@@ -35,65 +34,94 @@
     <p class="highlights__editor-note page-width">This product has its own highlights (product &rsaquo; Highlights in Shopify admin), so the default highlight blocks below are not shown here.</p>
   {%- endif -%}
 
-  <section class="highlights highlights--{{ section.settings.card_shape }}" data-highlights data-mode="{{ section.settings.scroll_mode }}">
-    <div class="highlights__pin" data-highlights-pin>
-      <div class="highlights__sticky" data-highlights-sticky>
-        <div class="page-width highlights__top">
-          <header class="highlights__head">
-            {%- if section.settings.eyebrow != blank -%}<p class="eyebrow">{{ section.settings.eyebrow }}</p>{%- endif -%}
-            {%- if section.settings.heading != blank -%}<h2 class="h2">{{ section.settings.heading }}</h2>{%- endif -%}
-            {%- if section.settings.intro != blank -%}<div class="highlights__intro rte">{{ section.settings.intro }}</div>{%- endif -%}
-          </header>
-          <div class="highlights__arrows">
-            <button type="button" class="highlights__arrow" data-highlights-prev aria-label="Previous">{%- render 'icon', name: 'back' -%}</button>
-            <button type="button" class="highlights__arrow" data-highlights-next aria-label="Next">{%- render 'icon', name: 'chevron' -%}</button>
-          </div>
-        </div>
+  {%- liquid
+    if use_own
+      assign total = own.size
+    else
+      assign total = section.blocks.size
+    endif
+    assign lead_n = 0
+    if section.settings.feature_first and total >= 3
+      assign lead_n = 3
+    endif
+    assign rest_n = total | minus: lead_n
+    assign rem = rest_n | modulo: 3
+    assign short_from = rest_n | minus: rem
+  -%}
 
-        <div class="highlights__viewport" data-highlights-viewport tabindex="0" aria-label="Product highlights">
-          <ul class="highlights__track" data-highlights-track>
-            {%- if use_own -%}
-              {%- for entry in own -%}
-                {%- capture entry_text -%}{%- if entry.text != blank -%}{{ entry.text | metafield_tag }}{%- endif -%}{%- endcapture -%}
-                {%- assign entry_image = entry.image.value -%}
-                {%- if entry_image == blank -%}{%- assign entry_image = product.images[forloop.index] | default: product.featured_image -%}{%- endif -%}
-                {%- assign entry_alt = entry_image.alt | default: product.title -%}
-                {%- liquid
-                  assign num = ''
-                  if section.settings.show_numbers
-                    assign num = forloop.index | prepend: '0' | slice: -2, 2
-                  endif
-                -%}
-                {%- render 'highlight-card',
-                  image: entry_image, alt: entry_alt,
-                  number: num, label: entry.label.value, heading: entry.heading.value, text: entry_text,
-                  figure: entry.figure.value, caption: entry.figure_caption.value,
-                  button_label: entry.button_label.value, button_link: entry.button_link.value -%}
-              {%- endfor -%}
-            {%- else -%}
-              {%- for block in section.blocks -%}
-                {%- assign block_image = block.settings.image -%}
-                {%- if block_image == blank -%}{%- assign block_image = product.images[forloop.index] | default: product.featured_image -%}{%- endif -%}
-                {%- assign block_alt = block_image.alt | default: product.title -%}
-                {%- liquid
-                  assign num = ''
-                  if section.settings.show_numbers
-                    assign num = forloop.index | prepend: '0' | slice: -2, 2
-                  endif
-                -%}
-                {%- render 'highlight-card',
-                  image: block_image, alt: block_alt,
-                  number: num, label: block.settings.label, heading: block.settings.heading, text: block.settings.text,
-                  figure: block.settings.figure, caption: block.settings.figure_caption,
-                  button_label: block.settings.button_label, button_link: block.settings.button_link,
-                  shopify_attributes: block.shopify_attributes -%}
-              {%- endfor -%}
-            {%- endif -%}
-          </ul>
-        </div>
+  <section class="highlights highlights--{{ section.settings.card_height }}" data-highlights data-effect="{{ section.settings.effect }}">
+    <div class="page-width">
+      {%- if section.settings.eyebrow != blank or section.settings.heading != blank or section.settings.intro != blank -%}
+        <header class="highlights__head">
+          {%- if section.settings.eyebrow != blank -%}<p class="eyebrow">{{ section.settings.eyebrow }}</p>{%- endif -%}
+          {%- if section.settings.heading != blank -%}<h2 class="h2">{{ section.settings.heading }}</h2>{%- endif -%}
+          {%- if section.settings.intro != blank -%}<div class="highlights__intro rte">{{ section.settings.intro }}</div>{%- endif -%}
+        </header>
+      {%- endif -%}
 
-        <div class="page-width"><div class="highlights__progress" aria-hidden="true"><span data-highlights-bar></span></div></div>
-      </div>
+      <ul class="highlights__grid">
+        {%- if use_own -%}
+          {%- for entry in own -%}
+            {%- capture entry_text -%}{%- if entry.text != blank -%}{{ entry.text | metafield_tag }}{%- endif -%}{%- endcapture -%}
+            {%- assign entry_image = entry.image.value -%}
+            {%- if entry_image == blank -%}{%- assign entry_image = product.images[forloop.index] | default: product.featured_image -%}{%- endif -%}
+            {%- assign entry_alt = entry_image.alt | default: product.title -%}
+            {%- liquid
+              assign num = ''
+              if section.settings.show_numbers
+                assign num = forloop.index | prepend: '0' | slice: -2, 2
+              endif
+              assign modifier = ''
+              assign rest_i = forloop.index0 | minus: lead_n
+              if lead_n == 3 and forloop.index0 == 0
+                assign modifier = 'lead'
+              elsif rem > 0 and rest_i >= 0 and rest_i >= short_from
+                if rem == 1
+                  assign modifier = 'wide'
+                else
+                  assign modifier = 'half'
+                endif
+              endif
+            -%}
+            {%- render 'highlight-card',
+              modifier: modifier, index: forloop.index0,
+              image: entry_image, alt: entry_alt,
+              number: num, label: entry.label.value, heading: entry.heading.value, text: entry_text,
+              figure: entry.figure.value, caption: entry.figure_caption.value,
+              button_label: entry.button_label.value, button_link: entry.button_link.value -%}
+          {%- endfor -%}
+        {%- else -%}
+          {%- for block in section.blocks -%}
+            {%- assign block_image = block.settings.image -%}
+            {%- if block_image == blank -%}{%- assign block_image = product.images[forloop.index] | default: product.featured_image -%}{%- endif -%}
+            {%- assign block_alt = block_image.alt | default: product.title -%}
+            {%- liquid
+              assign num = ''
+              if section.settings.show_numbers
+                assign num = forloop.index | prepend: '0' | slice: -2, 2
+              endif
+              assign modifier = ''
+              assign rest_i = forloop.index0 | minus: lead_n
+              if lead_n == 3 and forloop.index0 == 0
+                assign modifier = 'lead'
+              elsif rem > 0 and rest_i >= 0 and rest_i >= short_from
+                if rem == 1
+                  assign modifier = 'wide'
+                else
+                  assign modifier = 'half'
+                endif
+              endif
+            -%}
+            {%- render 'highlight-card',
+              modifier: modifier, index: forloop.index0,
+              image: block_image, alt: block_alt,
+              number: num, label: block.settings.label, heading: block.settings.heading, text: block.settings.text,
+              figure: block.settings.figure, caption: block.settings.figure_caption,
+              button_label: block.settings.button_label, button_link: block.settings.button_link,
+              shopify_attributes: block.shopify_attributes -%}
+          {%- endfor -%}
+        {%- endif -%}
+      </ul>
     </div>
   </section>
 {%- endif -%}
@@ -111,15 +139,16 @@
     { "type": "richtext", "id": "intro", "label": "Intro text", "info": "Optional text under the heading." },
 
     { "type": "header", "content": "Layout" },
-    { "type": "select", "id": "scroll_mode", "label": "Desktop scrolling", "info": "Scroll sideways: the row moves left as you scroll the page. Swipe: the page scrolls normally and the row has arrows. Phones always swipe.", "default": "pin", "options": [
-      { "value": "pin", "label": "Scroll sideways with the page" }, { "value": "swipe", "label": "Swipe with arrows" }
-    ] },
-    { "type": "select", "id": "card_shape", "label": "Card shape", "info": "Phones show landscape cards as portrait.", "default": "landscape", "options": [
-      { "value": "landscape", "label": "Landscape" }, { "value": "portrait", "label": "Portrait" }, { "value": "tall", "label": "Tall" }, { "value": "square", "label": "Square" }
+    { "type": "checkbox", "id": "feature_first", "label": "Feature the first card", "info": "Shows the first card large beside the next two (needs at least 3 cards).", "default": true },
+    { "type": "select", "id": "card_height", "label": "Card height (desktop)", "default": "medium", "options": [
+      { "value": "compact", "label": "Compact" }, { "value": "medium", "label": "Medium" }, { "value": "tall", "label": "Tall" }
     ] },
     { "type": "range", "id": "corner_radius", "label": "Rounded corners", "min": 0, "max": 40, "step": 4, "unit": "px", "default": 16 },
     { "type": "range", "id": "shade", "label": "Photo darkening behind text", "min": 0, "max": 80, "step": 5, "unit": "%", "default": 55 },
     { "type": "checkbox", "id": "show_numbers", "label": "Show card numbers", "default": true },
+    { "type": "select", "id": "effect", "label": "On scroll", "info": "Reveal: cards fade up and the photos settle as they come into view. Visitors who prefer reduced motion see no animation.", "default": "reveal", "options": [
+      { "value": "reveal", "label": "Reveal" }, { "value": "none", "label": "None" }
+    ] },
 
     { "type": "header", "content": "Colours" },
     { "type": "color", "id": "background", "label": "Section background", "info": "Leave empty to use the page background." },
