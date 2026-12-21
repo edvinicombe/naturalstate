@@ -74,8 +74,8 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 
   /* ── Quick add to bag (product cards) ── */
-  var ICON_PLUS = '<path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>';
-  var ICON_CHECK = '<path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>';
+  var ICON_PLUS = '<path d="M460-460H240v-40h220v-220h40v220h220v40H500v220h-40v-220Z"/>';
+  var ICON_CHECK = '<path d="M382-267.69 211.69-438l28.54-28.54L382-324.77l337.77-337.77L748.31-634 382-267.69Z"/>';   /* same 0 -960 960 960 viewBox as the plus */
 
   function updateCartCount(count) {
     document.querySelectorAll('[data-cart-count]').forEach(function (el) {
@@ -109,6 +109,7 @@ document.addEventListener('DOMContentLoaded', function () {
     function reset(delay) {
       setTimeout(function () {
         main.disabled = false;
+        main.classList.remove('is-added');
         wrap.classList.remove('is-busy');
         if (label) label.textContent = 'Quick add';
         if (icon) icon.innerHTML = ICON_PLUS;
@@ -135,6 +136,7 @@ document.addEventListener('DOMContentLoaded', function () {
       .then(function (cart) {
         updateCartCount(cart.item_count);
         closeQuickAdd();
+        main.classList.add('is-added');
         if (label) label.textContent = 'Added';
         if (icon) icon.innerHTML = ICON_CHECK;
         if (status) status.textContent = 'Added to bag';
@@ -298,6 +300,25 @@ document.addEventListener('DOMContentLoaded', function () {
 
   function init(root) {
 
+    /* ── Hero: start straight after the real header and fill to the bottom of the screen ──
+       The header and announcement bar heights are measured, not assumed, so the content is centred in the space that is actually left. */
+    var heroEl = document.querySelector('.hero');
+    if (heroEl) {
+      var siteHeader = document.querySelector('.site-header');
+      var announceBar = document.querySelector('.announcement-bar');
+      var fitHero = function () {
+        if (siteHeader) heroEl.style.setProperty('--hero-header-h', siteHeader.offsetHeight + 'px');
+        heroEl.style.setProperty('--hero-announce-h', (announceBar ? announceBar.offsetHeight : 0) + 'px');
+      };
+      fitHero();
+      window.addEventListener('load', fitHero);
+      if (window.ResizeObserver) {
+        var heroRO = new ResizeObserver(fitHero);
+        if (siteHeader) heroRO.observe(siteHeader);
+        if (announceBar) heroRO.observe(announceBar);
+      }
+    }
+
     /* ── Product page (phones): the Add to bag bar is pinned to the bottom and slides away once the footer comes into view ── */
     var buyBar = root.querySelector('.product-actions');
     var pageFooter = document.querySelector('.site-footer');
@@ -307,52 +328,19 @@ document.addEventListener('DOMContentLoaded', function () {
       }).observe(pageFooter);
     }
 
-    /* ── Product highlights explorer: tap a heading to open it; the large photo follows (desktop) ── */
-    root.querySelectorAll('[data-hx]').forEach(function (sec) {
-      var items = Array.prototype.slice.call(sec.querySelectorAll('[data-hx-item]'));
-      var imgs = Array.prototype.slice.call(sec.querySelectorAll('[data-hx-img]'));
-      var counter = sec.querySelector('[data-hx-current]');
+    /* ── Product highlights: cards fade up as they come into view ── */
+    root.querySelectorAll('[data-hl]').forEach(function (sec) {
+      var cards = Array.prototype.slice.call(sec.querySelectorAll('[data-hl-card]'));
       var still = window.matchMedia('(prefers-reduced-motion: reduce)');
-      if (!items.length) return;
-
-      function activate(i) {
-        items.forEach(function (it, k) {
-          var on = k === i;
-          it.classList.toggle('is-active', on);
-          var head = it.querySelector('[data-hx-head]');
-          if (head) head.setAttribute('aria-expanded', on ? 'true' : 'false');
-        });
-        imgs.forEach(function (img, k) { img.classList.toggle('is-active', k === i); });
-        if (counter) counter.textContent = ('0' + (i + 1)).slice(-2);
-      }
-      items.forEach(function (it, i) {
-        var head = it.querySelector('[data-hx-head]');
-        if (!head) return;
-        head.addEventListener('click', function () { activate(i); });
-        head.addEventListener('keydown', function (e) {
-          var to = null;
-          if (e.key === 'ArrowDown') to = (i + 1) % items.length;
-          else if (e.key === 'ArrowUp') to = (i - 1 + items.length) % items.length;
-          else if (e.key === 'Home') to = 0;
-          else if (e.key === 'End') to = items.length - 1;
-          if (to === null) return;
-          e.preventDefault();
-          var next = items[to].querySelector('[data-hx-head]');
-          if (next) next.focus();
-        });
-      });
-      activate(0);
+      if (!cards.length) return;
       sec.setAttribute('data-ready', '');
-
-      // theme editor: selecting an item opens it
+      // theme editor: selecting a card shows it straight away
       sec.addEventListener('shopify:block:select', function (e) {
-        var it = e.target.closest('[data-hx-item]');
-        if (it) { it.classList.add('is-seen'); activate(items.indexOf(it)); }
+        var c = e.target.closest('[data-hl-card]');
+        if (c) c.classList.add('is-seen');
       });
-
-      // reveal: each row fades up as it arrives
       if (sec.getAttribute('data-effect') !== 'reveal' || still.matches || !('IntersectionObserver' in window)) {
-        items.forEach(function (it) { it.classList.add('is-seen'); });
+        cards.forEach(function (c) { c.classList.add('is-seen'); });
         return;
       }
       var io = new IntersectionObserver(function (entries) {
@@ -364,7 +352,7 @@ document.addEventListener('DOMContentLoaded', function () {
           io.unobserve(e.target);
         });
       }, { rootMargin: '0px 0px -8% 0px', threshold: 0.15 });
-      items.forEach(function (it) { io.observe(it); });
+      cards.forEach(function (c) { io.observe(c); });
     });
 
     /* ── Collection on phones: filter & sort sheet ── */
