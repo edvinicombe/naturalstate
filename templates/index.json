@@ -36,8 +36,8 @@
         }
       },
       "block_order": [
-        "cta_g8Nkgw",
-        "cta_main"
+        "cta_main",
+        "cta_g8Nkgw"
       ],
       "settings": {
         "hero_image": "shopify://shop_images/feeltherun.png",

@@ -298,127 +298,76 @@ document.addEventListener('DOMContentLoaded', function () {
 
   function init(root) {
 
-    /* ── Product page: buy bars. Phones always show the bottom bar (.product-actions). On desktop a slim bar
-          appears once the Add to bag button has scrolled out of view. The footer keeps clear of whichever is showing. ── */
+    /* ── Product page (phones): the Add to bag bar is pinned to the bottom; keep the footer clear of it ── */
     var buyBar = root.querySelector('.product-actions');
-    var deskBar = root.querySelector('[data-buy-bar]');
-    var addBtn = root.querySelector('#AddToCart');
     if (buyBar) {
       var setBarHeight = function () {
-        var h = 0;
-        if (window.getComputedStyle(buyBar).position === 'fixed') h = buyBar.offsetHeight;
-        else if (deskBar && deskBar.classList.contains('is-visible')) h = deskBar.offsetHeight;
-        document.documentElement.style.setProperty('--buy-bar-h', h + 'px');
-      };
-      var updateDeskBar = function () {
-        if (!deskBar || !addBtn) return;
-        var r = addBtn.getBoundingClientRect();
-        var show = r.bottom < 0 && window.getComputedStyle(buyBar).position !== 'fixed';   // scrolled past it, not just below the fold
-        deskBar.classList.toggle('is-visible', show);
-        setBarHeight();
+        var fixed = window.getComputedStyle(buyBar).position === 'fixed';
+        document.documentElement.style.setProperty('--buy-bar-h', (fixed ? buyBar.offsetHeight : 0) + 'px');
       };
       setBarHeight();
-      updateDeskBar();
-      window.addEventListener('resize', function () { setBarHeight(); updateDeskBar(); });
-      window.addEventListener('scroll', updateDeskBar, { passive: true });
+      window.addEventListener('resize', setBarHeight);
       if (window.ResizeObserver) new ResizeObserver(setBarHeight).observe(buyBar);
     }
 
-    /* ── Product highlights: swipeable row; on desktop it can also be pinned and moved sideways by the page scroll ── */
-    root.querySelectorAll('[data-highlights]').forEach(function (sec) {
-      var pin = sec.querySelector('[data-highlights-pin]');
-      var sticky = sec.querySelector('[data-highlights-sticky]');
-      var viewport = sec.querySelector('[data-highlights-viewport]');
-      var track = sec.querySelector('[data-highlights-track]');
-      var bar = sec.querySelector('[data-highlights-bar]');
-      var prev = sec.querySelector('[data-highlights-prev]');
-      var next = sec.querySelector('[data-highlights-next]');
-      var cards = Array.prototype.slice.call(sec.querySelectorAll('[data-highlights-card]'));
-      var wide = window.matchMedia('(min-width: 850px)');
+    /* ── Product highlights explorer: tap a heading to open it; the large photo follows (desktop) ── */
+    root.querySelectorAll('[data-hx]').forEach(function (sec) {
+      var items = Array.prototype.slice.call(sec.querySelectorAll('[data-hx-item]'));
+      var imgs = Array.prototype.slice.call(sec.querySelectorAll('[data-hx-img]'));
+      var counter = sec.querySelector('[data-hx-current]');
       var still = window.matchMedia('(prefers-reduced-motion: reduce)');
-      var extra = 0, ticking = false;
-      if (!viewport || !track || !cards.length) return;
+      if (!items.length) return;
 
-      function pinned() { return sec.hasAttribute('data-pinned'); }
-      function startPad() { return parseFloat(window.getComputedStyle(viewport).paddingLeft) || 0; }
-
-      // how far the row still has to travel sideways
-      function measure() {
-        var wantPin = sec.getAttribute('data-mode') === 'pin' && wide.matches && !still.matches;
-        sec.removeAttribute('data-pinned');
-        pin.style.height = ''; track.style.transform = '';
-        if (wantPin) {
-          var travel = track.scrollWidth + startPad() * 2 - viewport.clientWidth;
-          if (travel > 120) {
-            sec.setAttribute('data-pinned', '');
-            extra = travel;
-            pin.style.height = (sticky.offsetHeight + extra) + 'px';
-          }
-        }
-        update();
+      function activate(i) {
+        items.forEach(function (it, k) {
+          var on = k === i;
+          it.classList.toggle('is-active', on);
+          var head = it.querySelector('[data-hx-head]');
+          if (head) head.setAttribute('aria-expanded', on ? 'true' : 'false');
+        });
+        imgs.forEach(function (img, k) { img.classList.toggle('is-active', k === i); });
+        if (counter) counter.textContent = ('0' + (i + 1)).slice(-2);
       }
-
-      function progress() {
-        if (pinned()) {
-          var top = pin.getBoundingClientRect().top;
-          return extra ? Math.min(1, Math.max(0, -top / extra)) : 0;
-        }
-        var max = viewport.scrollWidth - viewport.clientWidth;
-        return max > 0 ? viewport.scrollLeft / max : 0;
-      }
-
-      function update() {
-        ticking = false;
-        var p = progress();
-        if (pinned()) track.style.transform = 'translate3d(' + (-p * extra).toFixed(1) + 'px,0,0)';
-        if (bar) bar.parentNode.style.setProperty('--p', p.toFixed(3));
-        if (prev) prev.disabled = p <= 0.01;
-        if (next) next.disabled = p >= 0.99;
-        if (!still.matches) {
-          // photos drift a little against the card as it crosses the screen
-          var mid = window.innerWidth / 2;
-          cards.forEach(function (c) {
-            var r = c.getBoundingClientRect();
-            var d = (r.left + r.width / 2 - mid) / window.innerWidth;
-            c.style.setProperty('--shift', Math.max(-1, Math.min(1, d * 2)).toFixed(3));
-          });
-        }
-      }
-      function onScroll() { if (!ticking) { ticking = true; window.requestAnimationFrame(update); } }
-
-      function scrollToCard(i, smooth) {
-        var c = cards[Math.max(0, Math.min(cards.length - 1, i))];
-        if (!c) return;
-        var behavior = smooth && !still.matches ? 'smooth' : 'auto';
-        if (pinned()) {
-          var want = Math.min(extra, Math.max(0, c.offsetLeft));
-          window.scrollTo({ top: pin.getBoundingClientRect().top + window.pageYOffset + want, behavior: behavior });
-        } else {
-          viewport.scrollTo({ left: c.offsetLeft - startPad(), behavior: behavior });
-        }
-      }
-      function currentCard() {
-        var x = pinned() ? progress() * extra : viewport.scrollLeft;
-        var idx = 0;
-        cards.forEach(function (c, i) { if (c.offsetLeft - startPad() <= x + 8) idx = i; });
-        return idx;
-      }
-      if (prev) prev.addEventListener('click', function () { scrollToCard(currentCard() - 1, true); });
-      if (next) next.addEventListener('click', function () { scrollToCard(currentCard() + 1, true); });
-
-      viewport.addEventListener('scroll', onScroll, { passive: true });
-      window.addEventListener('scroll', onScroll, { passive: true });
-      window.addEventListener('resize', measure);
-      if (wide.addEventListener) { wide.addEventListener('change', measure); still.addEventListener('change', measure); }
-      if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
-      window.addEventListener('load', measure);
-      measure();
-
-      // theme editor: selecting a card brings it into view
-      sec.addEventListener('shopify:block:select', function (e) {
-        var c = e.target.closest('[data-highlights-card]');
-        if (c) scrollToCard(cards.indexOf(c), true);
+      items.forEach(function (it, i) {
+        var head = it.querySelector('[data-hx-head]');
+        if (!head) return;
+        head.addEventListener('click', function () { activate(i); });
+        head.addEventListener('keydown', function (e) {
+          var to = null;
+          if (e.key === 'ArrowDown') to = (i + 1) % items.length;
+          else if (e.key === 'ArrowUp') to = (i - 1 + items.length) % items.length;
+          else if (e.key === 'Home') to = 0;
+          else if (e.key === 'End') to = items.length - 1;
+          if (to === null) return;
+          e.preventDefault();
+          var next = items[to].querySelector('[data-hx-head]');
+          if (next) next.focus();
+        });
       });
+      activate(0);
+      sec.setAttribute('data-ready', '');
+
+      // theme editor: selecting an item opens it
+      sec.addEventListener('shopify:block:select', function (e) {
+        var it = e.target.closest('[data-hx-item]');
+        if (it) { it.classList.add('is-seen'); activate(items.indexOf(it)); }
+      });
+
+      // reveal: each row fades up as it arrives
+      if (sec.getAttribute('data-effect') !== 'reveal' || still.matches || !('IntersectionObserver' in window)) {
+        items.forEach(function (it) { it.classList.add('is-seen'); });
+        return;
+      }
+      var io = new IntersectionObserver(function (entries) {
+        var n = 0;
+        entries.forEach(function (e) {
+          if (!e.isIntersecting) return;
+          e.target.style.transitionDelay = (n++ * 90) + 'ms';
+          e.target.classList.add('is-seen');
+          io.unobserve(e.target);
+        });
+      }, { rootMargin: '0px 0px -8% 0px', threshold: 0.15 });
+      items.forEach(function (it) { io.observe(it); });
     });
 
     /* ── Collection on phones: filter & sort sheet ── */
@@ -521,11 +470,6 @@ document.addEventListener('DOMContentLoaded', function () {
           if (btn) {
             btn.disabled = !avail;
             btn.textContent = avail ? 'Add to bag \u2022 ' + matched.dataset.price : 'Sold out';
-          }
-          var barBtn = root.querySelector('[data-buy-bar-btn]');
-          if (barBtn) {
-            barBtn.disabled = !avail;
-            barBtn.textContent = avail ? 'Add to bag \u2022 ' + matched.dataset.price : 'Sold out';
           }
           var saveBtn = root.querySelector('#SaveProduct');
           if (saveBtn) saveBtn.dataset.price = matched.dataset.price;

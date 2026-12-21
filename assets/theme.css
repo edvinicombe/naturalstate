@@ -655,97 +655,91 @@ body:has(.hero--header-light) .site-header--transparent .site-header__logo img {
   .story-block.reversed > *:first-child { order: 0; }
 }
 
-/* ── Product highlights: a row of tall photo cards with the text on the photo.
-   Desktop "Scroll sideways" pins the row and moves it with the page; otherwise (and always on phones) it swipes. ── */
+/* ── Product highlights, "explorer": numbered headings you tap to open. Desktop: one large photo beside the list changes with
+   the open item. Phones: an accordion with the photo inside each item. ── */
 .highlights {
-  --hl-card-text: #fff;
-  --hl-card-bg: #141414;
   --hl-text: var(--text);
-  --hl-wr: 1.25;            /* card width / height on desktop */
-  --hl-ratio-m: 4 / 5;      /* card shape on phones */
-  --hl-gutter: var(--sp-3);
-  --hl-card-h: auto;
-  --hl-card-w: min(78vw, 22rem);
   padding-block: var(--hl-pt, 0px) var(--hl-pb, var(--section-gap));
   background: var(--hl-bg, transparent);
   color: var(--hl-text);
 }
-.highlights--portrait { --hl-wr: 0.8; }
-.highlights--tall     { --hl-wr: 0.714; --hl-ratio-m: 3 / 4.2; }
-.highlights--square   { --hl-wr: 1; --hl-ratio-m: 1; }
-.highlights__sticky > .page-width { width: 100%; box-sizing: border-box; }
 .highlights__editor-note { margin-bottom: var(--sp-2); padding: var(--sp-2); border: 1px dashed var(--border); font-size: var(--fs-12); line-height: var(--lh-12); color: var(--muted); }
-.highlights__top { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--sp-3); margin-bottom: var(--sp-4); }
-.highlights__head { max-width: 40rem; }
+.highlights__head { max-width: 40rem; margin-bottom: var(--sp-5); }
 .highlights__head .eyebrow { margin-bottom: var(--sp-1); color: inherit; opacity: 0.65; }
 .highlights__intro { margin-top: var(--sp-2); font-size: var(--fs-16); line-height: var(--sp-3); opacity: 0.75; }
 .highlights__intro p { margin: 0 0 var(--sp-1); }
-.highlights__arrows { display: flex; gap: var(--sp-1); flex: none; }
-.highlights__arrow {
-  width: var(--sp-6); height: var(--sp-6); display: grid; place-items: center;
-  border: 1px solid currentColor; border-radius: 50%; background: transparent; color: inherit; cursor: pointer;
-  transition: opacity 0.15s;
-}
-.highlights__arrow:disabled { opacity: 0.25; cursor: default; }
-.highlights__arrow:hover:not(:disabled) { opacity: 0.7; }
 
-.highlights__viewport {
-  overflow-x: auto; overscroll-behavior-x: contain;
-  scroll-snap-type: x proximity; scrollbar-width: none;
-  padding-inline: var(--hl-gutter);
-  scroll-padding-inline: var(--hl-gutter);
+.hx { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-8); align-items: start; }
+.hx__list { border-bottom: 1px solid color-mix(in srgb, currentColor 22%, transparent); }
+.hx-item { border-top: 1px solid color-mix(in srgb, currentColor 22%, transparent); }
+.hx-item__title { margin: 0; font: inherit; letter-spacing: 0; }
+.hx-item__head {
+  width: 100%; display: flex; align-items: baseline; gap: var(--sp-2);
+  padding: var(--sp-3) 0; background: none; border: 0; color: inherit; cursor: pointer; text-align: left; font: inherit;
+  opacity: 0.55; transition: opacity 0.25s;
 }
-.highlights__viewport::-webkit-scrollbar { display: none; }
-.highlights__viewport:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; }
-.highlights__track { display: flex; gap: var(--sp-2); list-style: none; margin: 0; padding: 0; width: max-content; }
-.highlights__card {
-  position: relative; flex: none; width: var(--hl-card-w);
-  height: var(--hl-card-h); aspect-ratio: var(--hl-ratio-m);
-  scroll-snap-align: start;
-  overflow: hidden; border-radius: var(--hl-radius, 16px);
-  background: var(--hl-card-bg); color: var(--hl-card-text);
-  isolation: isolate;
-}
-.highlights__img { position: absolute; top: 0; bottom: 0; left: -6%; width: 112%; max-width: none; height: 100%; object-fit: cover; z-index: -2; transform: translateX(calc(var(--shift, 0) * -4%)); will-change: transform; }
-.highlights__card::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgba(0,0,0,var(--hl-shade, 0.55)) 0%, rgba(0,0,0,calc(var(--hl-shade, 0.55) * 0.5)) 45%, rgba(0,0,0,0) 75%); }
-.highlights__card--no-img::after { display: none; }
-.highlights__text { position: absolute; left: 0; right: 0; bottom: 0; padding: var(--sp-3); display: flex; flex-direction: column; align-items: flex-start; }
-.highlights__label { margin-bottom: var(--sp-1); color: inherit; opacity: 0.8; }
-.highlights__title { font-size: var(--h3-size); line-height: 1.1; font-weight: 700; margin: 0 0 var(--sp-1); }
-.highlights__body { font-size: var(--fs-16); line-height: var(--sp-3); opacity: 0.9; max-width: 28rem; }
-.highlights__body p { margin: 0 0 var(--sp-1); }
-.highlights__body > :last-child { margin-bottom: 0; }
-.highlights__btn { margin-top: var(--sp-2); }
-.highlights__figure { position: absolute; top: var(--sp-3); left: var(--sp-3); right: var(--sp-3); margin: 0; display: flex; flex-direction: column; gap: 2px; }
-.highlights__figure strong { font-size: var(--h2-size); line-height: 1; font-weight: 700; letter-spacing: -0.02em; }
-.highlights__figure span { font-size: var(--fs-12); line-height: var(--lh-12); letter-spacing: 0.08em; text-transform: uppercase; font-weight: 600; opacity: 0.85; }
-.highlights__progress { margin-top: var(--sp-3); height: 2px; position: relative; background: rgba(128,128,128,0.35); }
-.highlights__progress span { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--p, 0) * 100%); background: currentColor; transition: width 0.1s linear; }
+.hx-item__head:hover, .hx-item.is-active .hx-item__head { opacity: 1; }
+.hx-item__head:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.hx-item__num { flex: none; min-width: var(--sp-4); font-size: var(--fs-12); line-height: var(--lh-12); letter-spacing: 0.1em; font-weight: 600; }
+.hx-item__name { flex: 1; font-family: var(--font-heading); font-size: var(--h3-size); line-height: 1.1; font-weight: 700; letter-spacing: -0.02em; }
+.hx-item__icon { flex: none; position: relative; width: var(--sp-2); height: var(--sp-2); align-self: center; }
+.hx-item__icon::before, .hx-item__icon::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: currentColor; transition: transform 0.3s ease; }
+.hx-item__icon::after { transform: rotate(90deg); }
+.hx-item.is-active .hx-item__icon::after { transform: rotate(0deg); }
 
-@media (min-width: 750px) {
-  .highlights { --hl-gutter: max(var(--sp-5), calc((100% - var(--max-w)) / 2 + var(--sp-5))); }
+/* open / close: the panel grows from zero height; closed panels are hidden from keyboard and screen readers */
+.hx-item__panel { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 0.4s ease, visibility 0s linear 0.4s; }
+.hx-item.is-active .hx-item__panel { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows 0.4s ease; }
+.hx-item__inner { overflow: hidden; min-height: 0; padding-left: calc(var(--sp-4) + var(--sp-2)); }
+.hx-item.is-active .hx-item__inner { padding-bottom: var(--sp-4); }
+.hx-item__label { margin-bottom: var(--sp-1); color: inherit; opacity: 0.65; }
+.hx-item__body { font-size: var(--fs-16); line-height: var(--sp-3); max-width: 32rem; opacity: 0.85; }
+.hx-item__body p { margin: 0 0 var(--sp-1); }
+.hx-item__body > :last-child { margin-bottom: 0; }
+.hx-item__stat { margin: var(--sp-3) 0 0; display: flex; align-items: baseline; gap: var(--sp-2); flex-wrap: wrap; }
+.hx-item__stat strong { font-size: var(--h2-size); line-height: 1; font-weight: 700; letter-spacing: -0.02em; }
+.hx-item__stat span { font-size: var(--fs-12); line-height: var(--lh-12); letter-spacing: 0.08em; text-transform: uppercase; font-weight: 600; opacity: 0.7; }
+.hx-item__btn { margin-top: var(--sp-3); color: inherit; border-color: currentColor; }
+.hx-item__photo { display: none; }
+
+/* the large photo (desktop) */
+.hx__stage { position: sticky; top: calc(var(--header-h) + var(--sp-3)); align-self: start; }
+.hx__frame {
+  position: relative; overflow: hidden; width: 100%;
+  aspect-ratio: 4 / 5; max-height: calc(100vh - var(--header-h) - var(--sp-8)); max-height: calc(100svh - var(--header-h) - var(--sp-8));
+  border-radius: var(--hl-radius, 16px); background: var(--surface);
 }
-@media (min-width: 850px) {
-  .highlights { --hl-card-h: clamp(22rem, calc(100svh - var(--header-h) - 16rem), 34rem); --hl-card-w: calc(var(--hl-card-h) * var(--hl-wr)); }
-  .highlights__card { aspect-ratio: auto; }
-  .highlights__title { font-size: var(--h3-size); }
-  /* pinned: the page scrolls, the row moves */
-  .highlights[data-pinned] .highlights__sticky { position: sticky; top: 0; height: 100vh; height: 100svh; padding-top: calc(var(--header-h) + var(--sp-3)); display: flex; flex-direction: column; justify-content: center; box-sizing: border-box; overflow: hidden; }
-  .highlights[data-pinned] .highlights__viewport { overflow: hidden; }
-  .highlights[data-pinned] .highlights__track { will-change: transform; }
-  .highlights[data-pinned] .highlights__arrows { display: none; }
+.hx__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.05); transition: opacity 0.6s ease, transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.hx__img.is-active { opacity: 1; transform: none; }
+.hx__count {
+  position: absolute; left: var(--sp-2); bottom: var(--sp-2); z-index: 1; margin: 0;
+  height: var(--sp-4); padding: 0 var(--sp-2); display: inline-flex; align-items: center;
+  border-radius: 999px; background: rgba(255,255,255,0.92); color: #141414;
+  font-size: var(--fs-12); line-height: var(--lh-12); font-weight: 600; letter-spacing: 0.08em;
 }
+
+/* Reveal: rows fade up as they arrive, only once the script has taken over */
+.hx-item { transition: opacity 0.6s ease, transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); }
+[data-hx][data-ready][data-effect="reveal"] .hx-item:not(.is-seen) { opacity: 0; transform: translateY(var(--sp-3)); }
+/* without the script every item stays open so nothing is hidden */
+[data-hx]:not([data-ready]) .hx-item__panel { grid-template-rows: 1fr; visibility: visible; }
+[data-hx]:not([data-ready]) .hx-item__inner { padding-bottom: var(--sp-3); }
+
 @media (max-width: 849px) {
-  .highlights__arrows { display: none; }
-  .highlights__top { margin-bottom: var(--sp-3); }
-  .highlights__card { aspect-ratio: var(--hl-ratio-m); height: auto; }
-  .highlights__text { padding: var(--sp-2); }
-  .highlights__figure { top: var(--sp-2); left: var(--sp-2); right: var(--sp-2); }
-  .highlights__figure strong { font-size: var(--h3-size); }
+  .highlights__head { margin-bottom: var(--sp-3); }
+  .hx { grid-template-columns: 1fr; gap: 0; }
+  .hx__stage { display: none; }
+  .hx-item__head { padding: var(--sp-2) 0; opacity: 0.7; }
+  .hx-item__name { font-size: var(--h4-size); }
+  .hx-item__inner { padding-left: 0; }
+  .hx-item.is-active .hx-item__inner { padding-bottom: var(--sp-3); }
+  .hx-item__photo { display: block; aspect-ratio: 4 / 3; overflow: hidden; margin-bottom: var(--sp-2); border-radius: var(--hl-radius, 16px); background: var(--surface); }
+  .hx-item__photo img { width: 100%; height: 100%; object-fit: cover; }
+  .hx-item__stat strong { font-size: var(--h3-size); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .highlights__img { transform: none; }
-  .highlights__progress span { transition: none; }
+  .hx-item, .hx-item__panel, .hx__img, .hx-item__icon::before, .hx-item__icon::after { transition: none !important; }
+  [data-hx][data-ready][data-effect="reveal"] .hx-item:not(.is-seen) { opacity: 1; transform: none; }
 }
 
 /* ── Category panels (homepage): two edge-to-edge halves ── */
@@ -1225,26 +1219,8 @@ body:has(.hero--header-light) .site-header--transparent .site-header__logo img {
 .product-actions .shopify-payment-button__button { width: 100%; min-height: var(--sp-7); border-radius: 999px; }
 .product-actions .shopify-payment-button__more-options { display: none; }
 
-/* Footer keeps clear of whichever buy bar is showing (--buy-bar-h is set from the bar's real height) */
+/* Footer keeps clear of the pinned buy bar on phones (--buy-bar-h is set from the bar's real height) */
 body:has(.product-actions) .footer-main { padding-bottom: calc(var(--sp-4) + var(--buy-bar-h, 0px)); }
-
-/* Desktop: a slim bar that slides up once the Add to bag button has scrolled out of view */
-.buy-bar {
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
-  padding-block: var(--sp-2);
-  background: color-mix(in srgb, var(--bg) 86%, transparent);
-  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
-  border-top: 1px solid var(--border);
-  transform: translateY(100%); visibility: hidden;
-  transition: transform 0.3s ease, visibility 0s linear 0.3s;
-}
-.buy-bar.is-visible { transform: none; visibility: visible; transition: transform 0.3s ease; }
-.buy-bar__inner { display: flex; align-items: center; gap: var(--sp-2); }
-.buy-bar__img { width: var(--sp-6); height: var(--sp-6); object-fit: cover; border-radius: var(--sp-1); background: var(--surface); flex: none; }
-.buy-bar__name { flex: 1; min-width: 0; margin: 0; font-weight: 700; font-size: var(--fs-16); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.buy-bar__btn { flex: none; min-width: 16rem; }
-@media (max-width: 949px) { .buy-bar { display: none; } }
-@media (prefers-reduced-motion: reduce) { .buy-bar, .buy-bar.is-visible { transition: none; } }
 
 /* Phones and tablets (single column): breadcrumb, title with save heart, and price come first, then the photos.
    .product-info drops out of the layout so its children can be ordered alongside the gallery. */
@@ -1257,9 +1233,10 @@ body:has(.product-actions) .footer-main { padding-bottom: calc(var(--sp-4) + var
   .product-info > .product-info__price { order: 3; margin-bottom: var(--sp-1); }
   .product-info > .rating-summary { order: 4; }
   .product-gallery { order: 5; margin-bottom: var(--sp-2); }
+}
 
-  /* Buy buttons: pinned to the bottom of the screen on phones and tablets, a little shorter than on desktop.
-     The backing is a blurred white that fades out upward, so the page seems to melt into it. */
+/* Phones only: the buy buttons are pinned to the bottom of the screen on a blurred white that fades out upward */
+@media (max-width: 749px) {
   .product-actions {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
     isolation: isolate;
@@ -1274,13 +1251,7 @@ body:has(.product-actions) .footer-main { padding-bottom: calc(var(--sp-4) + var
     -webkit-mask-image: linear-gradient(to top, #000 0%, #000 55%, transparent 100%);
     mask-image: linear-gradient(to top, #000 0%, #000 55%, transparent 100%);
   }
-  .product-actions .btn--lg { min-height: var(--sp-6); }
-  .product-actions .shopify-payment-button { --shopify-accelerated-checkout-button-block-size: var(--sp-6); }
-  .product-actions .shopify-payment-button__button { min-height: var(--sp-6); }
-  /* leave room under the footer so the bar never covers its last line (--buy-bar-h is set from the bar's real height) */
-}
-
-}
+  .product-actions .shopify-payment-button { --shopify-accelerated-checkout-button-block-size: calc(var(--sp-6) - 8px); }
 }
 
 .accordion { margin-top: var(--sp-3); border-top: 1px solid var(--border); }
@@ -1845,6 +1816,14 @@ a[href^="mailto:"]:not(.contact-card) { text-decoration: underline; text-underli
 /* ── One header-to-content gap for every inner page ──
    The homepage opens with a full-bleed hero, so it is the only page without it. */
 #MainContent:not(:has(.hero)) { padding-top: var(--page-top); }
+@media (max-width: 749px) { #MainContent:not(:has(.hero)) { padding-top: var(--sp-3); } }   /* 24px on phones */
 #MainContent > .shopify-section:first-child > .section-pad,
 #MainContent > .shopify-section:first-child > .section-pad--sm { padding-top: 0; }
 
+/* ── Phones: every button is 8px shorter ── */
+@media (max-width: 749px) {
+  .btn { min-height: calc(var(--sp-6) - 8px); padding-block: 0; }
+  .btn--lg { min-height: calc(var(--sp-7) - 8px); }
+  .product-actions .btn--lg { min-height: calc(var(--sp-6) - 8px); }   /* the pinned bar was already 48px: now 40px */
+  .product-actions .shopify-payment-button__button { min-height: calc(var(--sp-6) - 8px); }
+}
