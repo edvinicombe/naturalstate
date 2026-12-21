@@ -1,8 +1,7 @@
 {%- comment -%}
-  Product highlights, "explorer": a list of numbered headings you tap to open. Beside it (desktop) one large photo changes with
-  the open item; on phones each item opens as an accordion with its photo inside.
-  - Every product can set its own items: product > Highlights (metafield custom.highlights, a list of "Product highlight" entries).
-  - Products without their own show the default items added as blocks in the theme editor.
+  Product highlights: the cards sit side by side in one row (one column on phones), each with a photo, heading and text.
+  - Every product can set its own cards: product > Highlights (metafield custom.highlights, a list of "Product highlight" entries).
+  - Products without their own show the default cards added as blocks in the theme editor.
 {%- endcomment -%}
 {%- assign own = product.metafields.custom.highlights.value -%}
 {%- assign use_own = false -%}
@@ -33,73 +32,54 @@
     else
       assign total = section.blocks.size
     endif
+    if total == 4
+      assign cols = 2
+    elsif total > 3
+      assign cols = 3
+    else
+      assign cols = total
+    endif
   -%}
 
-  <section class="highlights" data-hx data-effect="{{ section.settings.effect }}">
+  <section class="highlights" data-hl data-effect="{{ section.settings.effect }}">
     <div class="page-width">
-      {%- if section.settings.eyebrow != blank or section.settings.heading != blank or section.settings.intro != blank -%}
+      {%- if section.settings.heading != blank or section.settings.intro != blank -%}
         <header class="highlights__head">
-          {%- if section.settings.eyebrow != blank -%}<p class="eyebrow">{{ section.settings.eyebrow }}</p>{%- endif -%}
           {%- if section.settings.heading != blank -%}<h2 class="h2">{{ section.settings.heading }}</h2>{%- endif -%}
           {%- if section.settings.intro != blank -%}<div class="highlights__intro rte">{{ section.settings.intro }}</div>{%- endif -%}
         </header>
       {%- endif -%}
 
-      <div class="hx">
-        <div class="hx__list">
-          {%- if use_own -%}
-            {%- for entry in own -%}
-              {%- capture entry_text -%}{%- if entry.text != blank -%}{{ entry.text | metafield_tag }}{%- endif -%}{%- endcapture -%}
-              {%- assign entry_image = entry.image.value -%}
-              {%- if entry_image == blank -%}{%- assign entry_image = product.images[forloop.index] | default: product.featured_image -%}{%- endif -%}
-              {%- assign entry_alt = entry_image.alt | default: product.title -%}
-              {%- assign num = forloop.index | prepend: '0' | slice: -2, 2 -%}
-              {%- assign uid = section.id | append: '-' | append: forloop.index -%}
-              {%- unless section.settings.show_numbers -%}{%- assign num = '' -%}{%- endunless -%}
-              {%- render 'highlight-item',
-                uid: uid, index: forloop.index0, number: num,
-                label: entry.label.value, heading: entry.heading.value, text: entry_text,
-                figure: entry.figure.value, caption: entry.figure_caption.value,
-                button_label: entry.button_label.value, button_link: entry.button_link.value,
-                image: entry_image, alt: entry_alt -%}
-            {%- endfor -%}
-          {%- else -%}
-            {%- for block in section.blocks -%}
-              {%- assign block_image = block.settings.image -%}
-              {%- if block_image == blank -%}{%- assign block_image = product.images[forloop.index] | default: product.featured_image -%}{%- endif -%}
-              {%- assign block_alt = block_image.alt | default: product.title -%}
-              {%- assign num = forloop.index | prepend: '0' | slice: -2, 2 -%}
-              {%- assign uid = section.id | append: '-' | append: forloop.index -%}
-              {%- unless section.settings.show_numbers -%}{%- assign num = '' -%}{%- endunless -%}
-              {%- render 'highlight-item',
-                uid: uid, index: forloop.index0, number: num,
-                label: block.settings.label, heading: block.settings.heading, text: block.settings.text,
-                figure: block.settings.figure, caption: block.settings.figure_caption,
-                button_label: block.settings.button_label, button_link: block.settings.button_link,
-                image: block_image, alt: block_alt, shopify_attributes: block.shopify_attributes -%}
-            {%- endfor -%}
-          {%- endif -%}
-        </div>
-
-        <div class="hx__stage" aria-hidden="true">
-          <div class="hx__frame">
-            {%- if use_own -%}
-              {%- for entry in own -%}
-                {%- assign stage_image = entry.image.value -%}
-                {%- if stage_image == blank -%}{%- assign stage_image = product.images[forloop.index] | default: product.featured_image -%}{%- endif -%}
-                {%- if stage_image -%}<img class="hx__img{% if forloop.first %} is-active{% endif %}" data-hx-img src="{{ stage_image | image_url: width: 1200 }}" srcset="{{ stage_image | image_url: width: 700 }} 700w, {{ stage_image | image_url: width: 1200 }} 1200w" sizes="(min-width: 850px) 45vw, 1px" alt="" loading="lazy" width="1200" height="1500">{%- else -%}<span class="hx__img{% if forloop.first %} is-active{% endif %}" data-hx-img></span>{%- endif -%}
-              {%- endfor -%}
-            {%- else -%}
-              {%- for block in section.blocks -%}
-                {%- assign stage_image = block.settings.image -%}
-                {%- if stage_image == blank -%}{%- assign stage_image = product.images[forloop.index] | default: product.featured_image -%}{%- endif -%}
-                {%- if stage_image -%}<img class="hx__img{% if forloop.first %} is-active{% endif %}" data-hx-img src="{{ stage_image | image_url: width: 1200 }}" srcset="{{ stage_image | image_url: width: 700 }} 700w, {{ stage_image | image_url: width: 1200 }} 1200w" sizes="(min-width: 850px) 45vw, 1px" alt="" loading="lazy" width="1200" height="1500">{%- else -%}<span class="hx__img{% if forloop.first %} is-active{% endif %}" data-hx-img></span>{%- endif -%}
-              {%- endfor -%}
-            {%- endif -%}
-            {%- if total > 1 -%}<p class="hx__count"><span data-hx-current>01</span> / {% if total < 10 %}0{% endif %}{{ total }}</p>{%- endif -%}
-          </div>
-        </div>
-      </div>
+      <ul class="hl-grid" style="--hl-cols: {{ cols }}">
+        {%- if use_own -%}
+          {%- for entry in own -%}
+            {%- capture entry_text -%}{%- if entry.text != blank -%}{{ entry.text | metafield_tag }}{%- endif -%}{%- endcapture -%}
+            {%- assign entry_image = entry.image.value -%}
+            {%- if entry_image == blank -%}{%- assign entry_image = product.images[forloop.index] | default: product.featured_image -%}{%- endif -%}
+            {%- assign entry_alt = entry_image.alt | default: product.title -%}
+            {%- assign num = forloop.index | prepend: '0' | slice: -2, 2 -%}
+            {%- unless section.settings.show_numbers -%}{%- assign num = '' -%}{%- endunless -%}
+            {%- render 'highlight-card',
+              number: num, label: entry.label.value, heading: entry.heading.value, text: entry_text,
+              figure: entry.figure.value, caption: entry.figure_caption.value,
+              button_label: entry.button_label.value, button_link: entry.button_link.value,
+              image: entry_image, alt: entry_alt -%}
+          {%- endfor -%}
+        {%- else -%}
+          {%- for block in section.blocks -%}
+            {%- assign block_image = block.settings.image -%}
+            {%- if block_image == blank -%}{%- assign block_image = product.images[forloop.index] | default: product.featured_image -%}{%- endif -%}
+            {%- assign block_alt = block_image.alt | default: product.title -%}
+            {%- assign num = forloop.index | prepend: '0' | slice: -2, 2 -%}
+            {%- unless section.settings.show_numbers -%}{%- assign num = '' -%}{%- endunless -%}
+            {%- render 'highlight-card',
+              number: num, label: block.settings.label, heading: block.settings.heading, text: block.settings.text,
+              figure: block.settings.figure, caption: block.settings.figure_caption,
+              button_label: block.settings.button_label, button_link: block.settings.button_link,
+              image: block_image, alt: block_alt, shopify_attributes: block.shopify_attributes -%}
+          {%- endfor -%}
+        {%- endif -%}
+      </ul>
     </div>
   </section>
 {%- endif -%}
@@ -112,14 +92,13 @@
     { "type": "paragraph", "content": "Each product can have its own highlight cards: open the product in Shopify admin and fill in its Highlights field. Products without their own show the default highlights added below." },
 
     { "type": "header", "content": "Heading" },
-    { "type": "text", "id": "eyebrow", "label": "Small label", "default": "The Details" },
     { "type": "text", "id": "heading", "label": "Heading", "default": "More about this product" },
     { "type": "richtext", "id": "intro", "label": "Intro text", "info": "Optional text under the heading." },
 
     { "type": "header", "content": "Layout" },
     { "type": "checkbox", "id": "show_numbers", "label": "Show numbers", "default": true },
     { "type": "range", "id": "corner_radius", "label": "Rounded corners", "min": 0, "max": 40, "step": 4, "unit": "px", "default": 16 },
-    { "type": "select", "id": "effect", "label": "On scroll", "info": "Reveal: the items fade up as they come into view. Visitors who prefer reduced motion see no animation.", "default": "reveal", "options": [
+    { "type": "select", "id": "effect", "label": "On scroll", "info": "Reveal: the cards fade up as they come into view. Visitors who prefer reduced motion see no animation.", "default": "reveal", "options": [
       { "value": "reveal", "label": "Reveal" }, { "value": "none", "label": "None" }
     ] },
 
@@ -137,7 +116,7 @@
       "name": "Highlight",
       "settings": [
         { "type": "image_picker", "id": "image", "label": "Photo", "info": "Leave empty to use one of the product's own images." },
-        { "type": "text", "id": "label", "label": "Small label", "info": "Shown above the text when the item is open." },
+        { "type": "text", "id": "label", "label": "Small label", "info": "Shown above the heading, after the number." },
         { "type": "text", "id": "heading", "label": "Heading", "default": "Designed by runners" },
         { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Every piece is designed and tested by runners who put it through real miles before it ever reaches the shop floor.</p>" },
         { "type": "header", "content": "Highlight figure (optional)" },

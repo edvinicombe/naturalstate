@@ -1,0 +1,25 @@
+{%- comment -%}
+  One column of the Product highlights row: photo, then number, heading and text.
+  Used for both the highlights a product sets itself (metaobjects) and the default ones from the theme editor (blocks).
+  Params: number, label, heading, text (html), figure, caption, button_label, button_link, image, alt, shopify_attributes
+{%- endcomment -%}
+<li class="hl-card" data-hl-card {{ shopify_attributes }}>
+  {%- if image -%}
+    <div class="hl-card__photo">
+      <img src="{{ image | image_url: width: 800 }}" srcset="{{ image | image_url: width: 480 }} 480w, {{ image | image_url: width: 800 }} 800w" sizes="(min-width: 850px) 30vw, 100vw" alt="{{ alt | escape }}" loading="lazy" width="800" height="1000">
+    </div>
+  {%- endif -%}
+  <div class="hl-card__body">
+    {%- if number != blank or label != blank -%}
+      <p class="eyebrow hl-card__label">{% if number != blank %}{{ number }}{% if label != blank %} &mdash; {% endif %}{% endif %}{{ label }}</p>
+    {%- endif -%}
+    {%- if heading != blank -%}<h3 class="hl-card__title">{{ heading }}</h3>{%- endif -%}
+    {%- if text != blank -%}<div class="hl-card__text rte">{{ text }}</div>{%- endif -%}
+    {%- if figure != blank -%}
+      <p class="hl-card__stat"><strong>{{ figure }}</strong>{% if caption != blank %}<span>{{ caption }}</span>{% endif %}</p>
+    {%- endif -%}
+    {%- if button_label != blank and button_link != blank -%}
+      <a href="{{ button_link }}" class="btn btn--ghost hl-card__btn">{{ button_label }}</a>
+    {%- endif -%}
+  </div>
+</li>
