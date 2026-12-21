@@ -1251,7 +1251,7 @@ body:has(.product-actions) .footer-main { padding-bottom: calc(var(--sp-4) + var
     -webkit-mask-image: linear-gradient(to top, #000 0%, #000 55%, transparent 100%);
     mask-image: linear-gradient(to top, #000 0%, #000 55%, transparent 100%);
   }
-  .product-actions .shopify-payment-button { --shopify-accelerated-checkout-button-block-size: calc(var(--sp-6) - 8px); }
+  .product-actions .shopify-payment-button { --shopify-accelerated-checkout-button-block-size: var(--btn-h); }
 }
 
 .accordion { margin-top: var(--sp-3); border-top: 1px solid var(--border); }
@@ -1421,6 +1421,7 @@ body:has(.product-actions) .footer-main { padding-bottom: calc(var(--sp-4) + var
 .page-body div { color: var(--muted); line-height: var(--sp-3); }
 
 /* ── Search ── */
+.search__title { margin-bottom: var(--sp-5); }
 .search-form { display: flex; gap: var(--sp-1); max-width: 480px; margin-bottom: var(--sp-7); }
 .search-form input {
   flex: 1;
@@ -1820,10 +1821,45 @@ a[href^="mailto:"]:not(.contact-card) { text-decoration: underline; text-underli
 #MainContent > .shopify-section:first-child > .section-pad,
 #MainContent > .shopify-section:first-child > .section-pad--sm { padding-top: 0; }
 
-/* ── Phones: every button is 8px shorter ── */
+/* ── Phones: one button height everywhere (hero, product bar, cart, reviews, Shop Pay) ── */
 @media (max-width: 749px) {
-  .btn { min-height: calc(var(--sp-6) - 8px); padding-block: 0; }
-  .btn--lg { min-height: calc(var(--sp-7) - 8px); }
-  .product-actions .btn--lg { min-height: calc(var(--sp-6) - 8px); }   /* the pinned bar was already 48px: now 40px */
-  .product-actions .shopify-payment-button__button { min-height: calc(var(--sp-6) - 8px); }
+  :root { --btn-h: 44px; }
+  .btn, .btn--lg { min-height: var(--btn-h); padding-block: 0; }
+  .product-actions .btn--lg,
+  .product-actions .shopify-payment-button__button { min-height: var(--btn-h); }
+}
+
+/* ── Phones: one spacing scale ──────────────────────────────────────────────────────────────────────────────
+   8px  tight: lines of text that belong together (eyebrow + title, title + price)
+   16px related items: grid gaps, form fields, controls
+   24px everything else: H1 and headings to their content, blocks, panel padding, page gutters
+   Gaps between whole sections stay on --section-gap. */
+@media (max-width: 749px) {
+  /* page titles (H1) and section headings to the content below: 24px */
+  .hero__content h1, .hero__content .hero__logo-heading, .hero__content .hero__logo-heading:has(+ .hero__subtext),
+  .cart-wrap h1, .page-body h1, .search__title, .empty-state h1,
+  .help-center__title, .help-topic__title, .service__title, .shopify-policy__title,
+  .section-header, .collection__head, .reviews__head, .highlights__head, .mission__head, .quality__head,
+  .collection__bar { margin-bottom: var(--sp-3); }
+  .empty-state p, .service__intro, .newsletter-block p, .story-hero .motto { margin-bottom: var(--sp-3); }
+  .service__intro { margin-top: calc(-1 * var(--sp-2)); }
+  .search-form { margin-bottom: var(--sp-3); }
+
+  /* grids, rails and their controls */
+  .product-grid.product-grid--single { gap: var(--sp-2); }
+  .drop__controls, .mission__controls { margin-top: var(--sp-3); gap: var(--sp-2); }
+  .quality__proof { gap: var(--sp-3); margin-top: var(--sp-3); padding-top: var(--sp-3); }
+  .stat-strip { gap: var(--sp-3); }
+  .mstory__cta { margin-top: var(--sp-3); }
+  .reviews__list { gap: var(--sp-3) var(--sp-2); }
+
+  /* panels, cards and bands: 24px inside, same as the page gutter */
+  .contact-card, .size-guide__panel, .review-panel__body, .mobile-drawer, .saved-drawer { padding: var(--sp-3); }
+  .review-panel__head { padding-inline: var(--sp-3); }
+  .review-panel__product { margin-bottom: var(--sp-3); }
+  .newsletter-block { padding-inline: var(--sp-3); }
+  .mobile-drawer__close { margin-bottom: var(--sp-3); }
+  .reassurance__grid, .footer-grid, .footer-newsletter-band__inner { gap: var(--sp-3); }
+  .footer-grid { margin-bottom: var(--sp-3); }
+  .shopify-policy__body h2 { margin: var(--sp-3) 0 var(--sp-2); }
 }
