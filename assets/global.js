@@ -306,12 +306,23 @@ document.addEventListener('DOMContentLoaded', function () {
     if (heroEl) {
       var siteHeader = document.querySelector('.site-header');
       var announceBar = document.querySelector('.announcement-bar');
+      var heroW = 0;
       var fitHero = function () {
         if (siteHeader) heroEl.style.setProperty('--hero-header-h', siteHeader.offsetHeight + 'px');
         heroEl.style.setProperty('--hero-announce-h', (announceBar ? announceBar.offsetHeight : 0) + 'px');
       };
+      /* The visible screen height is measured too, for browsers where 100svh is missing or wrong. It is only re-read when the
+         width changes (rotation, split screen), never when the browser bars slide away on scroll, so the hero doesn't jump. */
+      var fitHeroHeight = function () {
+        if (window.innerWidth === heroW) return;
+        heroW = window.innerWidth;
+        heroEl.style.setProperty('--hero-vh', window.innerHeight + 'px');
+      };
       fitHero();
+      fitHeroHeight();
       window.addEventListener('load', fitHero);
+      window.addEventListener('resize', fitHeroHeight);
+      window.addEventListener('orientationchange', function () { heroW = 0; setTimeout(fitHeroHeight, 250); });
       if (window.ResizeObserver) {
         var heroRO = new ResizeObserver(fitHero);
         if (siteHeader) heroRO.observe(siteHeader);

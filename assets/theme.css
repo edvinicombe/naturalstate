@@ -1833,11 +1833,16 @@ a[href^="mailto:"]:not(.contact-card) { text-decoration: underline; text-underli
      The nav height is reserved by the hero itself, so the box starts right after site-header instead of sitting under it. */
   .hero {
     align-items: stretch; padding-top: var(--hero-header-h, var(--header-h));
-    height: auto;   /* min-height below: on a very short screen the hero grows with its content instead of clipping it */
-    min-height: calc(100vh - var(--hero-announce-h, var(--announce-h)));
-    min-height: calc(100svh - var(--hero-announce-h, var(--announce-h)));
+    /* screen height: the measured visible height (--hero-vh, set by global.js) is the fallback, and 100svh wins when it is smaller */
+    height: calc(var(--hero-vh, 100vh) - var(--hero-announce-h, var(--announce-h)));
+    height: calc(min(100svh, var(--hero-vh, 100svh)) - var(--hero-announce-h, var(--announce-h)));
+    min-height: 32rem;   /* only matters on very short screens (landscape): the hero never gets smaller than its content needs */
   }
-  .hero__content { padding-block: var(--sp-3); display: flex; flex-direction: column; justify-content: center; }
+  .hero__content { padding-block: var(--sp-4); display: flex; flex-direction: column; justify-content: center; min-height: 0; }
+  /* The logo is the one flexible piece: it shrinks to whatever height is left under the nav, so the hero always fits the screen
+     (the 38svh cap it used before overflowed on shorter phones, which pushed the content towards the bottom edge). */
+  .hero__content .hero__logo-heading { flex: 0 1 auto; min-height: 7rem; display: flex; justify-content: center; }
+  .hero__logo { width: auto; max-width: min(var(--hero-logo-w, 28rem), 80vw); max-height: 100%; object-fit: contain; }
 
   /* buy bar: leaves the screen once the footer comes into view */
   .product-actions { transition: opacity 0.2s ease, transform 0.25s ease; }
