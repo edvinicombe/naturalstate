@@ -112,7 +112,7 @@
             "text": "We run because it returns us\nto our natural state",
             "body": "",
             "button_label": "Read our mission",
-            "button_link": "/pages/our-story",
+            "button_link": "/pages/our-mission",
             "solid": false,
             "image": "shopify://shop_images/ed-running-2.jpg",
             "overlay": 50,
@@ -292,7 +292,7 @@
         "tagline": "Born from running free",
         "text": "I’m Ed, a designer and runner. I created Natural State around the feeling I keep coming back to when I run: freedom, clarity and being completely yourself. Your natural state.",
         "button_label": "Read our story",
-        "button_link": "/pages/our-story"
+        "button_link": "/pages/our-mission"
       }
     }
   },

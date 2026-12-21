@@ -298,16 +298,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
   function init(root) {
 
-    /* ── Product page (phones): the Add to bag bar is pinned to the bottom; keep the footer clear of it ── */
+    /* ── Product page (phones): the Add to bag bar is pinned to the bottom and slides away once the footer comes into view ── */
     var buyBar = root.querySelector('.product-actions');
-    if (buyBar) {
-      var setBarHeight = function () {
-        var fixed = window.getComputedStyle(buyBar).position === 'fixed';
-        document.documentElement.style.setProperty('--buy-bar-h', (fixed ? buyBar.offsetHeight : 0) + 'px');
-      };
-      setBarHeight();
-      window.addEventListener('resize', setBarHeight);
-      if (window.ResizeObserver) new ResizeObserver(setBarHeight).observe(buyBar);
+    var pageFooter = document.querySelector('.site-footer');
+    if (buyBar && pageFooter && 'IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        buyBar.classList.toggle('is-hidden', entries[0].isIntersecting);
+      }).observe(pageFooter);
     }
 
     /* ── Product highlights explorer: tap a heading to open it; the large photo follows (desktop) ── */

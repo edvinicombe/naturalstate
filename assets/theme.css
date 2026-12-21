@@ -29,6 +29,7 @@
   --radius-card: var(--sp-2);     /* every card: 16px corners */
   --gap:         var(--sp-3);
   --announce-h:  0px;            /* height of the announcement bar, when shown */
+  --bg-soft:     #fafafa;        /* soft grey panels: reassurance strip, order summary */
   --section-gap: var(--sp-10);   /* space between sections: 80px, 64px on phones */
   --header-h:    calc(var(--logo-h, 2.5rem) + var(--sp-6));
 }
@@ -1219,8 +1220,6 @@ body:has(.hero--header-light) .site-header--transparent .site-header__logo img {
 .product-actions .shopify-payment-button__button { width: 100%; min-height: var(--sp-7); border-radius: 999px; }
 .product-actions .shopify-payment-button__more-options { display: none; }
 
-/* Footer keeps clear of the pinned buy bar on phones (--buy-bar-h is set from the bar's real height) */
-body:has(.product-actions) .footer-main { padding-bottom: calc(var(--sp-4) + var(--buy-bar-h, 0px)); }
 
 /* Phones and tablets (single column): breadcrumb, title with save heart, and price come first, then the photos.
    .product-info drops out of the layout so its children can be ordered alongside the gallery. */
@@ -1376,7 +1375,7 @@ body:has(.product-actions) .footer-main { padding-bottom: calc(var(--sp-4) + var
   margin-top: var(--sp-1);
 }
 .order-summary {
-  background: var(--surface);
+  background: var(--bg-soft);
   border: 1px solid var(--border);
   padding: var(--sp-4);
   position: sticky;
@@ -1575,7 +1574,7 @@ html.no-scroll { overflow: hidden; }
 }
 
 /* ── Reassurance strip ── */
-.reassurance { background: #fafafa; padding-block: var(--sp-7); }
+.reassurance { background: var(--bg-soft); padding-block: var(--sp-7); }
 .reassurance__grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -1862,4 +1861,21 @@ a[href^="mailto:"]:not(.contact-card) { text-decoration: underline; text-underli
   .reassurance__grid, .footer-grid, .footer-newsletter-band__inner { gap: var(--sp-3); }
   .footer-grid { margin-bottom: var(--sp-3); }
   .shopify-policy__body h2 { margin: var(--sp-3) 0 var(--sp-2); }
+}
+
+/* ── Phones: H1 spacing, first cart line, hero centring, buy bar hides at the footer ── */
+@media (max-width: 749px) {
+  /* product page: title has the same 24px above (breadcrumb) and below (price) as every other H1 */
+  .breadcrumb--info { margin-bottom: var(--sp-3); }
+  .product-info__title-row { margin-bottom: var(--sp-3); }
+
+  /* the first bag line sits straight under the 24px H1 gap instead of adding its own 24px (:first-of-type because Shopify's form adds hidden inputs ahead of it) */
+  .cart-line:first-of-type { padding-top: 0; }
+
+  /* hero: centred in the space from beneath the nav to the bottom edge of the screen (the nav height is reserved at the top only) */
+  .hero__content { padding-bottom: 0; }
+
+  /* buy bar: leaves the screen once the footer comes into view */
+  .product-actions { transition: opacity 0.2s ease, transform 0.25s ease; }
+  .product-actions.is-hidden { opacity: 0; transform: translateY(100%); pointer-events: none; }
 }
