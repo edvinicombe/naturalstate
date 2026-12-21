@@ -1833,6 +1833,9 @@ a[href^="mailto:"]:not(.contact-card) { text-decoration: underline; text-underli
      The nav height is reserved by the hero itself, so the box starts right after site-header instead of sitting under it. */
   .hero {
     align-items: stretch; padding-top: var(--hero-header-h, var(--header-h));
+    /* screen height: the measured visible height (--hero-vh, set by global.js) is the fallback, and 100svh wins when it is smaller */
+    height: calc(var(--hero-vh, 100vh) - var(--hero-announce-h, var(--announce-h)));
+    height: calc(min(100svh, var(--hero-vh, 100svh)) - var(--hero-announce-h, var(--announce-h)));
     min-height: 32rem;   /* only matters on very short screens (landscape): the hero never gets smaller than its content needs */
   }
   .hero__content { padding-block: var(--sp-4); display: flex; flex-direction: column; justify-content: center; min-height: 0; }
