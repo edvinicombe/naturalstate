@@ -1251,7 +1251,7 @@ body:has(.product-actions) .footer-main { padding-bottom: calc(var(--sp-4) + var
     -webkit-mask-image: linear-gradient(to top, #000 0%, #000 55%, transparent 100%);
     mask-image: linear-gradient(to top, #000 0%, #000 55%, transparent 100%);
   }
-  .product-actions .shopify-payment-button { --shopify-accelerated-checkout-button-block-size: calc(var(--sp-6) - 8px); }
+  .product-actions .shopify-payment-button { --shopify-accelerated-checkout-button-block-size: var(--btn-h); }
 }
 
 .accordion { margin-top: var(--sp-3); border-top: 1px solid var(--border); }
@@ -1820,10 +1820,10 @@ a[href^="mailto:"]:not(.contact-card) { text-decoration: underline; text-underli
 #MainContent > .shopify-section:first-child > .section-pad,
 #MainContent > .shopify-section:first-child > .section-pad--sm { padding-top: 0; }
 
-/* ── Phones: every button is 8px shorter ── */
+/* ── Phones: one button height everywhere (hero, product bar, cart, reviews, Shop Pay) ── */
 @media (max-width: 749px) {
-  .btn { min-height: calc(var(--sp-6) - 8px); padding-block: 0; }
-  .btn--lg { min-height: calc(var(--sp-7) - 8px); }
-  .product-actions .btn--lg { min-height: calc(var(--sp-6) - 8px); }   /* the pinned bar was already 48px: now 40px */
-  .product-actions .shopify-payment-button__button { min-height: calc(var(--sp-6) - 8px); }
+  :root { --btn-h: 44px; }
+  .btn, .btn--lg { min-height: var(--btn-h); padding-block: 0; }
+  .product-actions .btn--lg,
+  .product-actions .shopify-payment-button__button { min-height: var(--btn-h); }
 }
