@@ -57,12 +57,9 @@
       "settings": {
         "eyebrow": "The Details",
         "heading": "More about this product",
-        "feature_first": true,
-        "card_height": "medium",
-        "effect": "reveal",
-        "corner_radius": 16,
-        "shade": 55,
         "show_numbers": true,
+        "corner_radius": 16,
+        "effect": "reveal",
         "padding_top": 0,
         "padding_bottom": 96
       }

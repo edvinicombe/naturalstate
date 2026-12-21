@@ -310,34 +310,64 @@ document.addEventListener('DOMContentLoaded', function () {
       if (window.ResizeObserver) new ResizeObserver(setBarHeight).observe(buyBar);
     }
 
-    /* ── Product highlights: cards ease in as they come into view ── */
-    root.querySelectorAll('[data-highlights]').forEach(function (sec) {
-      var cards = Array.prototype.slice.call(sec.querySelectorAll('[data-highlights-card]'));
+    /* ── Product highlights explorer: tap a heading to open it; the large photo follows (desktop) ── */
+    root.querySelectorAll('[data-hx]').forEach(function (sec) {
+      var items = Array.prototype.slice.call(sec.querySelectorAll('[data-hx-item]'));
+      var imgs = Array.prototype.slice.call(sec.querySelectorAll('[data-hx-img]'));
+      var counter = sec.querySelector('[data-hx-current]');
       var still = window.matchMedia('(prefers-reduced-motion: reduce)');
+      if (!items.length) return;
 
-      // theme editor: selecting a card brings it into view
+      function activate(i) {
+        items.forEach(function (it, k) {
+          var on = k === i;
+          it.classList.toggle('is-active', on);
+          var head = it.querySelector('[data-hx-head]');
+          if (head) head.setAttribute('aria-expanded', on ? 'true' : 'false');
+        });
+        imgs.forEach(function (img, k) { img.classList.toggle('is-active', k === i); });
+        if (counter) counter.textContent = ('0' + (i + 1)).slice(-2);
+      }
+      items.forEach(function (it, i) {
+        var head = it.querySelector('[data-hx-head]');
+        if (!head) return;
+        head.addEventListener('click', function () { activate(i); });
+        head.addEventListener('keydown', function (e) {
+          var to = null;
+          if (e.key === 'ArrowDown') to = (i + 1) % items.length;
+          else if (e.key === 'ArrowUp') to = (i - 1 + items.length) % items.length;
+          else if (e.key === 'Home') to = 0;
+          else if (e.key === 'End') to = items.length - 1;
+          if (to === null) return;
+          e.preventDefault();
+          var next = items[to].querySelector('[data-hx-head]');
+          if (next) next.focus();
+        });
+      });
+      activate(0);
+      sec.setAttribute('data-ready', '');
+
+      // theme editor: selecting an item opens it
       sec.addEventListener('shopify:block:select', function (e) {
-        var c = e.target.closest('[data-highlights-card]');
-        if (c) {
-          c.classList.add('is-visible');
-          c.scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth', block: 'center' });
-        }
+        var it = e.target.closest('[data-hx-item]');
+        if (it) { it.classList.add('is-seen'); activate(items.indexOf(it)); }
       });
 
-      if (!cards.length || sec.getAttribute('data-effect') === 'none' || still.matches || !('IntersectionObserver' in window)) return;
-      // cards that appear in the same moment arrive one after another, left to right
-      var seen = 0;
+      // reveal: each row fades up as it arrives
+      if (sec.getAttribute('data-effect') !== 'reveal' || still.matches || !('IntersectionObserver' in window)) {
+        items.forEach(function (it) { it.classList.add('is-seen'); });
+        return;
+      }
       var io = new IntersectionObserver(function (entries) {
-        var arriving = entries.filter(function (e) { return e.isIntersecting; })
-          .sort(function (a, b) { return a.boundingClientRect.top - b.boundingClientRect.top || a.boundingClientRect.left - b.boundingClientRect.left; });
-        arriving.forEach(function (e, n) {
-          e.target.style.setProperty('--col', n);
-          e.target.classList.add('is-visible');
+        var n = 0;
+        entries.forEach(function (e) {
+          if (!e.isIntersecting) return;
+          e.target.style.transitionDelay = (n++ * 90) + 'ms';
+          e.target.classList.add('is-seen');
           io.unobserve(e.target);
         });
-      }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
-      cards.forEach(function (c) { io.observe(c); });
-      sec.setAttribute('data-ready', '');
+      }, { rootMargin: '0px 0px -8% 0px', threshold: 0.15 });
+      items.forEach(function (it) { io.observe(it); });
     });
 
     /* ── Collection on phones: filter & sort sheet ── */
