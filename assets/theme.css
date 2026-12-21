@@ -1829,8 +1829,15 @@ a[href^="mailto:"]:not(.contact-card) { text-decoration: underline; text-underli
   /* the first bag line sits straight under the 24px H1 gap instead of adding its own 24px (:first-of-type because Shopify's form adds hidden inputs ahead of it) */
   .cart-line:first-of-type { padding-top: 0; }
 
-  /* hero: centred in the space from beneath the nav to the bottom edge of the screen (the nav height is reserved at the top only) */
-  .hero__content { padding-bottom: 0; }
+  /* hero: hero__content is exactly the space from the bottom of the nav to the bottom edge of the screen, and its content is centred in that box.
+     The nav height is reserved by the hero itself, so the box starts right after site-header instead of sitting under it. */
+  .hero {
+    align-items: stretch; padding-top: var(--hero-header-h, var(--header-h));
+    height: auto;   /* min-height below: on a very short screen the hero grows with its content instead of clipping it */
+    min-height: calc(100vh - var(--hero-announce-h, var(--announce-h)));
+    min-height: calc(100svh - var(--hero-announce-h, var(--announce-h)));
+  }
+  .hero__content { padding-block: var(--sp-3); display: flex; flex-direction: column; justify-content: center; }
 
   /* buy bar: leaves the screen once the footer comes into view */
   .product-actions { transition: opacity 0.2s ease, transform 0.25s ease; }
