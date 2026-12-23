@@ -14,13 +14,6 @@
     "header": {
       "type": "header",
       "blocks": {
-        "announce_uk": {
-          "type": "announcement",
-          "settings": {
-            "countries": "GB",
-            "message": "Free UK shipping on orders over £75"
-          }
-        },
         "nav_catalog": {
           "type": "nav_link",
           "settings": {
@@ -44,13 +37,13 @@
         }
       },
       "block_order": [
-        "announce_uk",
         "nav_catalog",
         "nav_mission",
         "nav_help"
       ],
       "settings": {
-        "announcement": "",
+        "announcement": "Free UK shipping on orders over £75",
+        "announcement_countries": "GB",
         "announcement_speed": 22
       }
     }
