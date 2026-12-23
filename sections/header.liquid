@@ -1,16 +1,110 @@
-{%- if section.settings.announcement != blank -%}
-  <div class="announcement-bar" data-marquee-speed="{{ section.settings.announcement_speed }}">
+{%- comment -%}
+  Announcement bar, per country. An "Announcement by country" block wins for the countries it lists; everyone else gets the
+  section's "all other countries" text. A blank message hides the bar.
+  The server renders the message for the store country Shopify is serving. Because Shopify does not always switch that by location,
+  the script below also asks Shopify where the visitor is, unless they have picked a country themselves in the footer.
+{%- endcomment -%}
+{%- assign message = section.settings.announcement -%}
+{%- assign has_message = false -%}
+{%- if message != blank -%}{%- assign has_message = true -%}{%- endif -%}
+{%- assign matched = false -%}
+{%- for block in section.blocks -%}
+  {%- if block.type != 'announcement' -%}{%- continue -%}{%- endif -%}
+  {%- if block.settings.message != blank -%}{%- assign has_message = true -%}{%- endif -%}
+  {%- assign codes = block.settings.countries | upcase | replace: ' ', '' | split: ',' -%}
+  {%- if matched == false and codes contains localization.country.iso_code -%}
+    {%- assign message = block.settings.message -%}
+    {%- assign matched = true -%}
+  {%- endif -%}
+{%- endfor -%}
+
+{%- if has_message -%}
+  <div class="announcement-bar" data-marquee-speed="{{ section.settings.announcement_speed }}"{% if message == blank %} hidden{% endif %}>
     <div class="announcement-bar__track">
       {%- for group in (1..2) -%}
         <div class="announcement-bar__group"{% if group == 2 %} aria-hidden="true"{% endif %}>
           {%- for i in (1..8) -%}
-            <span class="announcement-bar__item"{% if group == 2 or i > 1 %} aria-hidden="true"{% endif %}>{{ section.settings.announcement }}</span>
+            <span class="announcement-bar__item"{% if group == 2 or i > 1 %} aria-hidden="true"{% endif %}>{{ message | escape }}</span>
             <span class="announcement-bar__bullet" aria-hidden="true">&bull;</span>
           {%- endfor -%}
         </div>
       {%- endfor -%}
     </div>
   </div>
+
+  {%- if request.design_mode -%}
+    <script>
+      /* Theme editor only: selecting an "Announcement by country" block previews its message. */
+      if (!window.nsAnnouncementPreview) {
+        window.nsAnnouncementPreview = true;
+        document.addEventListener('shopify:block:select', function (event) {
+          var message = event.target.getAttribute && event.target.getAttribute('data-announcement-preview');
+          var bar = document.querySelector('.announcement-bar');
+          if (message === null || !bar) return;
+          bar.hidden = !message;
+          bar.querySelectorAll('.announcement-bar__item').forEach(function (item) { item.textContent = message; });
+          document.dispatchEvent(new CustomEvent('announcement:change'));
+        });
+      }
+    </script>
+    {%- for block in section.blocks -%}
+      {%- if block.type == 'announcement' -%}
+        <span hidden data-announcement-preview="{{ block.settings.message | escape }}" {{ block.shopify_attributes }}></span>
+      {%- endif -%}
+    {%- endfor -%}
+  {%- else -%}
+    <script type="application/json" id="AnnouncementRules">
+      {
+        "other": {{ section.settings.announcement | default: '' | json }},
+        "rules": [
+          {%- assign sep = '' -%}
+          {%- for block in section.blocks -%}
+            {%- if block.type != 'announcement' -%}{%- continue -%}{%- endif -%}
+            {%- assign codes = block.settings.countries | upcase | replace: ' ', '' | split: ',' -%}
+            {{ sep }}{ "countries": {{ codes | json }}, "message": {{ block.settings.message | default: '' | json }} }
+            {%- assign sep = ',' -%}
+          {%- endfor -%}
+        ]
+      }
+    </script>
+    <script>
+      (function () {
+        var bar = document.querySelector('.announcement-bar');
+        var data = document.getElementById('AnnouncementRules');
+        if (!bar || !data) return;
+        try {
+          if (localStorage.getItem('ns-country-chosen')) return; /* the visitor's own choice is already what the server rendered */
+        } catch (e) {}
+        var config = JSON.parse(data.textContent);
+
+        function show(country) {
+          if (!country) return;
+          var text = config.other;
+          for (var i = 0; i < config.rules.length; i++) {
+            if (config.rules[i].countries.indexOf(country) > -1) { text = config.rules[i].message; break; }
+          }
+          bar.hidden = !text;
+          bar.querySelectorAll('.announcement-bar__item').forEach(function (item) { item.textContent = text; });
+          document.dispatchEvent(new CustomEvent('announcement:change'));
+        }
+
+        var cached = null;
+        try { cached = sessionStorage.getItem('ns-geo-country'); } catch (e) {}
+        if (cached) { show(cached); return; }
+
+        var root = (window.Shopify && window.Shopify.routes && window.Shopify.routes.root) || '/';
+        fetch(root + 'browsing_context_suggestions.json?country[enabled]=true', { headers: { Accept: 'application/json' } })
+          .then(function (res) { return res.ok ? res.json() : null; })
+          .then(function (json) {
+            var found = json && json.detected_values && json.detected_values.country && json.detected_values.country.handle;
+            if (!found) return;
+            try { sessionStorage.setItem('ns-geo-country', found); } catch (e) {}
+            show(found);
+          })
+          .catch(function () {});
+      })();
+    </script>
+  {%- endif -%}
 {%- endif -%}
 
 <header class="site-header{% if template.name == 'index' %} site-header--transparent{% endif %}">
@@ -84,12 +178,21 @@
 {% schema %}
 {
   "name": "Header",
-  "max_blocks": 8,
+  "max_blocks": 16,
   "settings": [
-    { "type": "text", "id": "announcement", "label": "Announcement bar text", "info": "Scrolls across the top of the site, repeated with a bullet between each.", "default": "Free UK shipping on orders over £75" },
+    { "type": "paragraph", "content": "Announcement bar: add an \"Announcement by country\" block for each group of countries that needs its own message. Visitors are matched by their location, or by the country they pick in the footer." },
+    { "type": "text", "id": "announcement", "label": "Announcement for all other countries", "info": "Shown where no country block applies. Leave empty to hide the bar there." },
     { "type": "range", "id": "announcement_speed", "label": "Scroll speed", "info": "Pixels per second. 22 matches the slow ticker on on.com.", "min": 10, "max": 60, "step": 2, "unit": "px", "default": 22 }
   ],
   "blocks": [
+    {
+      "type": "announcement",
+      "name": "Announcement by country",
+      "settings": [
+        { "type": "text", "id": "countries", "label": "Countries", "info": "Two-letter country codes separated by commas, for example US, CA" },
+        { "type": "text", "id": "message", "label": "Message", "info": "Leave empty to hide the bar for these countries." }
+      ]
+    },
     {
       "type": "nav_link",
       "name": "Menu link",
