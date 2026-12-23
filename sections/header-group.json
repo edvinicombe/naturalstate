@@ -21,13 +21,6 @@
             "message": "Free UK shipping on orders over £75"
           }
         },
-        "announce_na": {
-          "type": "announcement",
-          "settings": {
-            "countries": "US, CA",
-            "message": "Now shipping to the US and Canada"
-          }
-        },
         "nav_catalog": {
           "type": "nav_link",
           "settings": {
@@ -52,7 +45,6 @@
       },
       "block_order": [
         "announce_uk",
-        "announce_na",
         "nav_catalog",
         "nav_mission",
         "nav_help"
