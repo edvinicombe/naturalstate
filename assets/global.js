@@ -510,6 +510,8 @@ document.addEventListener('DOMContentLoaded', function () {
     root.querySelectorAll('[data-localization-select]').forEach(function (sel) {
       sel.addEventListener('change', function () {
         var form = sel.closest('form');
+        /* remember that the visitor chose, so location detection never overrides them */
+        try { localStorage.setItem('ns-country-chosen', '1'); } catch (e) {}
         if (form) form.submit();
       });
     });
@@ -614,6 +616,7 @@ document.addEventListener('DOMContentLoaded', function () {
       }
       setSpeed();
       window.addEventListener('resize', setSpeed);
+      document.addEventListener('announcement:change', setSpeed);   /* the message was swapped for the visitor's country */
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(setSpeed);
     });
 

@@ -34,7 +34,7 @@
   --header-h:    calc(var(--logo-h, 2.5rem) + var(--sp-6));
 }
 
-body:has(.announcement-bar) { --announce-h: var(--sp-5); }
+body:has(.announcement-bar:not([hidden])) { --announce-h: var(--sp-5); }
 
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
@@ -145,6 +145,7 @@ h3, .h3 { font-size: var(--h3-size); }
   display: flex;
   align-items: center;
 }
+.announcement-bar[hidden] { display: none; }   /* no message for the visitor's country */
 .announcement-bar__track { display: flex; width: max-content; animation: announcement-scroll 120s linear infinite; }
 .announcement-bar:hover .announcement-bar__track { animation-play-state: paused; }
 .announcement-bar__group { display: flex; align-items: center; flex-shrink: 0; min-width: 100vw; justify-content: space-around; }
