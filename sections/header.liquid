@@ -1,14 +1,16 @@
 {%- comment -%}
-  One announcement bar, shown only to the countries listed in the section settings ("All" or an empty list = everyone).
+  One announcement bar, shown only to the region picked in the section settings.
+  The dropdown's options are fixed in the schema below (Shopify can't fill them from the store), so add a country there
+  when the store starts shipping to it.
   The server decides using the store country Shopify is serving. Because Shopify does not always switch that by location,
   the script below also asks Shopify where the visitor is, unless they have picked a country themselves in the footer.
   The theme editor always shows the bar, so the text can be edited whatever country is being previewed.
 {%- endcomment -%}
 {%- assign message = section.settings.announcement -%}
 {%- if message != blank -%}
-  {%- assign countries = section.settings.announcement_countries | upcase | replace: ' ', '' | replace: 'UK', 'GB' -%}
+  {%- assign countries = section.settings.announcement_countries -%}
+  {%- if countries == 'ALL' -%}{%- assign countries = '' -%}{%- endif -%}
   {%- assign codes = countries | split: ',' -%}
-  {%- if codes contains 'ALL' -%}{%- assign countries = '' -%}{%- endif -%}
   {%- assign applies = false -%}
   {%- if countries == blank or request.design_mode or codes contains localization.country.iso_code -%}
     {%- assign applies = true -%}
@@ -135,7 +137,20 @@
   "max_blocks": 8,
   "settings": [
     { "type": "text", "id": "announcement", "label": "Announcement bar text", "info": "Scrolls across the top of the site. Leave empty to turn the bar off.", "default": "Free UK shipping on orders over £75" },
-    { "type": "text", "id": "announcement_countries", "label": "Countries that see the bar", "info": "Type All to show it in every region, or two-letter codes such as GB or US, CA. The theme editor always shows the bar.", "default": "GB" },
+    {
+      "type": "select",
+      "id": "announcement_countries",
+      "label": "Show the bar to",
+      "info": "Lists the countries you ship to today. The theme editor always shows the bar.",
+      "options": [
+        { "value": "ALL", "label": "All regions", "group": "Everyone" },
+        { "value": "GB", "label": "United Kingdom", "group": "Countries you ship to" },
+        { "value": "US", "label": "United States", "group": "Countries you ship to" },
+        { "value": "CA", "label": "Canada", "group": "Countries you ship to" },
+        { "value": "US,CA", "label": "United States and Canada", "group": "Countries you ship to" }
+      ],
+      "default": "GB"
+    },
     { "type": "range", "id": "announcement_speed", "label": "Scroll speed", "info": "Pixels per second. 22 matches the slow ticker on on.com.", "min": 10, "max": 60, "step": 2, "unit": "px", "default": 22 }
   ],
   "blocks": [
