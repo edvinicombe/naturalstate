@@ -1,5 +1,5 @@
 {%- comment -%}
-  One announcement bar, shown only to the countries listed in the section settings (empty list = everyone).
+  One announcement bar, shown only to the countries listed in the section settings ("All" or an empty list = everyone).
   The server decides using the store country Shopify is serving. Because Shopify does not always switch that by location,
   the script below also asks Shopify where the visitor is, unless they have picked a country themselves in the footer.
   The theme editor always shows the bar, so the text can be edited whatever country is being previewed.
@@ -8,6 +8,7 @@
 {%- if message != blank -%}
   {%- assign countries = section.settings.announcement_countries | upcase | replace: ' ', '' | replace: 'UK', 'GB' -%}
   {%- assign codes = countries | split: ',' -%}
+  {%- if codes contains 'ALL' -%}{%- assign countries = '' -%}{%- endif -%}
   {%- assign applies = false -%}
   {%- if countries == blank or request.design_mode or codes contains localization.country.iso_code -%}
     {%- assign applies = true -%}
@@ -134,7 +135,7 @@
   "max_blocks": 8,
   "settings": [
     { "type": "text", "id": "announcement", "label": "Announcement bar text", "info": "Scrolls across the top of the site. Leave empty to turn the bar off.", "default": "Free UK shipping on orders over £75" },
-    { "type": "text", "id": "announcement_countries", "label": "Countries that see the bar", "info": "Two-letter codes, for example GB or US, CA. Leave empty to show it to everyone. The theme editor always shows the bar.", "default": "GB" },
+    { "type": "text", "id": "announcement_countries", "label": "Countries that see the bar", "info": "Type All to show it in every region, or two-letter codes such as GB or US, CA. The theme editor always shows the bar.", "default": "GB" },
     { "type": "range", "id": "announcement_speed", "label": "Scroll speed", "info": "Pixels per second. 22 matches the slow ticker on on.com.", "min": 10, "max": 60, "step": 2, "unit": "px", "default": 22 }
   ],
   "blocks": [
